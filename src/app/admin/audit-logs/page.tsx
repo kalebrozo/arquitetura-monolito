@@ -1,15 +1,13 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye } from "lucide-react"
+import { Eye, FileText, Calendar, User, Activity } from "lucide-react"
+import { UniversalComponents } from "@/lib/components/universal"
 
 interface AuditLog {
   id: string
@@ -24,60 +22,27 @@ interface AuditLog {
   createdAt: string
 }
 
-interface PaginationInfo {
-  page: number
-  limit: number
-  total: number
-  totalPages: number
-}
-
 export default function AuditLogsPage() {
   const [logs, setLogs] = useState<AuditLog[]>([])
   const [loading, setLoading] = useState(true)
-  const [pagination, setPagination] = useState<PaginationInfo>({
-    page: 1,
-    limit: 20,
-    total: 0,
-    totalPages: 0
-  })
 
   useEffect(() => {
     fetchLogs()
-  }, [pagination.page, pagination.limit])
+  }, [])
 
   const fetchLogs = async () => {
     try {
       setLoading(true)
-      const params = new URLSearchParams({
-        page: pagination.page.toString(),
-        limit: pagination.limit.toString()
-      })
-      
-      const response = await fetch(`/api/admin/audit-logs?${params}`)
+      const response = await fetch('/api/admin/audit-logs')
       if (response.ok) {
         const data = await response.json()
         setLogs(data.logs || [])
-        if (data.pagination) {
-          setPagination(prev => ({
-            ...prev,
-            total: data.pagination.total,
-            totalPages: data.pagination.totalPages
-          }))
-        }
       }
     } catch (error) {
       toast.error('Erro ao carregar logs de auditoria')
     } finally {
       setLoading(false)
     }
-  }
-
-  const handlePageChange = (newPage: number) => {
-    setPagination(prev => ({ ...prev, page: newPage }))
-  }
-
-  const handleLimitChange = (newLimit: string) => {
-    setPagination(prev => ({ ...prev, limit: parseInt(newLimit), page: 1 }))
   }
 
   const getActionBadgeVariant = (action: string) => {
@@ -89,155 +54,109 @@ export default function AuditLogsPage() {
     }
   }
 
-  return (
-    <div className="container mx-auto py-10">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold">Logs de Auditoria</h1>
-          <p className="text-muted-foreground">Visualize todas as atividades do sistema</p>
-        </div>
-      </div>
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'Data inválida'
+    
+    try {
+      const date = new Date(dateString)
+      if (isNaN(date.getTime())) {
+        return 'Data inválida'
+      }
+      return format(date, 'dd/MM/yyyy HH:mm:ss', { locale: ptBR })
+    } catch (error) {
+      console.error('Erro ao formatar data:', error, 'dateString:', dateString)
+      return 'Data inválida'
+    }
+  }
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Histórico de Atividades</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="text-center py-8">Carregando...</div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Data/Hora</TableHead>
-                    <TableHead>Usuário</TableHead>
-                    <TableHead>Ação</TableHead>
-                    <TableHead>Recurso</TableHead>
-                    <TableHead>ID do Recurso</TableHead>
-                    <TableHead>IP</TableHead>
-                    <TableHead className="w-[100px]">Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {logs.map((log) => (
-                    <TableRow key={log.id}>
-                      <TableCell>
-                        {format(new Date(log.createdAt), 'dd/MM/yyyy HH:mm:ss', { locale: ptBR })}
-                      </TableCell>
-                      <TableCell className="font-medium">{log.userName}</TableCell>
-                      <TableCell>
-                        <Badge variant={getActionBadgeVariant(log.action)}>
-                          {log.action}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{log.resource}</TableCell>
-                      <TableCell className="font-mono text-sm">{log.resourceId}</TableCell>
-                      <TableCell>{log.ipAddress}</TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => window.open(`/admin/audit-logs/${log.id}`, '_blank')}
-                          className="h-8 w-8 p-0"
-                        >
-                          <Eye className="h-4 w-4" />
-                          <span className="sr-only">Visualizar detalhes</span>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {logs.length === 0 && !loading && (
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                        Nenhum log de auditoria encontrado
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+  // Configuração das colunas da DataTable
+  const columns = [
+    {
+      key: 'userName',
+      label: 'Usuário',
+      render: (log: AuditLog) => (
+        <div className="flex items-center gap-2">
+          <User className="h-4 w-4 text-gray-500" />
+          <span className="font-medium">{log.userName}</span>
+        </div>
+      )
+    },
+    {
+      key: 'action',
+      label: 'Ação',
+      render: (log: AuditLog) => (
+        <Badge variant={getActionBadgeVariant(log.action)}>
+          {log.action}
+        </Badge>
+      )
+    },
+    {
+      key: 'resource',
+      label: 'Recurso',
+      render: (log: AuditLog) => (
+        <div>
+          <div className="font-medium">{log.resource}</div>
+          {log.resourceId && (
+            <div className="text-sm text-gray-500">ID: {log.resourceId}</div>
           )}
-          
-          {/* Controles de Paginação */}
-          {!loading && logs.length > 0 && (
-            <div className="flex items-center justify-between px-2 py-4">
-              <div className="flex items-center space-x-2">
-                <p className="text-sm text-muted-foreground">
-                  Mostrando {((pagination.page - 1) * pagination.limit) + 1} a{' '}
-                  {Math.min(pagination.page * pagination.limit, pagination.total)} de{' '}
-                  {pagination.total} registros
-                </p>
-              </div>
-              
-              <div className="flex items-center space-x-6">
-                <div className="flex items-center space-x-2">
-                  <p className="text-sm font-medium">Registros por página</p>
-                  <Select
-                    value={pagination.limit.toString()}
-                    onValueChange={handleLimitChange}
-                  >
-                    <SelectTrigger className="h-8 w-[70px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent side="top">
-                      {[10, 20, 30, 50, 100].map((pageSize) => (
-                        <SelectItem key={pageSize} value={pageSize.toString()}>
-                          {pageSize}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div className="flex items-center space-x-2">
-                  <p className="text-sm font-medium">
-                    Página {pagination.page} de {pagination.totalPages}
-                  </p>
-                  <div className="flex items-center space-x-1">
-                    <Button
-                      variant="outline"
-                      className="h-8 w-8 p-0"
-                      onClick={() => handlePageChange(1)}
-                      disabled={pagination.page <= 1}
-                    >
-                      <span className="sr-only">Ir para primeira página</span>
-                      <ChevronsLeft className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="h-8 w-8 p-0"
-                      onClick={() => handlePageChange(pagination.page - 1)}
-                      disabled={pagination.page <= 1}
-                    >
-                      <span className="sr-only">Ir para página anterior</span>
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="h-8 w-8 p-0"
-                      onClick={() => handlePageChange(pagination.page + 1)}
-                      disabled={pagination.page >= pagination.totalPages}
-                    >
-                      <span className="sr-only">Ir para próxima página</span>
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="h-8 w-8 p-0"
-                      onClick={() => handlePageChange(pagination.totalPages)}
-                      disabled={pagination.page >= pagination.totalPages}
-                    >
-                      <span className="sr-only">Ir para última página</span>
-                      <ChevronsRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  )
+        </div>
+      )
+    },
+    {
+      key: 'createdAt',
+      label: 'Data/Hora',
+      render: (log: AuditLog) => (
+        <div className="flex items-center gap-2">
+          <Calendar className="h-4 w-4 text-gray-500" />
+          <span className="text-sm">{formatDate(log.createdAt)}</span>
+        </div>
+      )
+    },
+    {
+      key: 'ipAddress',
+      label: 'IP',
+      render: (log: AuditLog) => (
+        <span className="text-sm font-mono">{log.ipAddress}</span>
+      )
+    },
+    {
+      key: 'actions',
+      label: 'Ações',
+      render: (log: AuditLog) => (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => console.log('Ver detalhes:', log)}
+          className="flex items-center gap-1"
+        >
+          <Eye className="h-4 w-4" />
+          Detalhes
+        </Button>
+      )
+    }
+  ]
+
+  if (loading) {
+      return (
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="container mx-auto">
+        <UniversalComponents.DataTable
+          data={logs}
+          columns={columns}
+          searchPlaceholder="Buscar logs de auditoria..."
+          emptyMessage="Nenhum log de auditoria encontrado"
+          emptyIcon={<FileText className="h-12 w-12 text-gray-400" />}
+          title="Logs de Auditoria"
+          description="Visualize todas as atividades do sistema"
+          enableExport={true}
+          exportFileName="logs-auditoria"
+        />
+      </div>
+    )
 }

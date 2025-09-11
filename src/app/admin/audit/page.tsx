@@ -4,19 +4,11 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { AuthGuard } from "@/components/auth/auth-guard"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { toast } from "sonner"
 import { 
   FileText, 
-  Search, 
-  Filter,
   Eye,
   Calendar,
   User,
@@ -24,10 +16,9 @@ import {
   AlertCircle,
   CheckCircle,
   XCircle,
-  Info,
-  ChevronLeft,
-  ChevronRight
+  Info
 } from "lucide-react"
+import { UniversalComponents } from "@/lib/components/universal"
 
 interface AuditLog {
   id: string
@@ -45,14 +36,7 @@ interface AuditLog {
   }
 }
 
-interface AuditFilters {
-  search: string
-  action: string
-  resource: string
-  userId: string
-  startDate: string
-  endDate: string
-}
+
 
 export default function AuditLogsPage() {
   const { data: session } = useSession()
@@ -60,44 +44,19 @@ export default function AuditLogsPage() {
   const [loading, setLoading] = useState(true)
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null)
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false)
-  const [filters, setFilters] = useState<AuditFilters>({
-    search: "",
-    action: "",
-    resource: "",
-    userId: "",
-    startDate: "",
-    endDate: ""
-  })
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 20,
-    total: 0,
-    pages: 0
-  })
 
   // Carregar logs
   useEffect(() => {
     fetchLogs()
-  }, [filters, pagination.page])
+  }, [])
 
   const fetchLogs = async () => {
     try {
       setLoading(true)
-      const params = new URLSearchParams({
-        page: pagination.page.toString(),
-        limit: pagination.limit.toString(),
-        ...Object.fromEntries(
-          Object.entries(filters).filter(([_, value]) => value !== "")
-        )
-      })
-
-      const response = await fetch(`/api/admin/audit?${params}`)
+      const response = await fetch('/api/admin/audit')
       if (response.ok) {
         const data = await response.json()
         setLogs(data.logs || [])
-        setPagination(prev => ({
-          ...prev,
-          total: data.pagination?.total || 0,
           pages: data.pagination?.pages || 0
         }))
       } else {
@@ -110,27 +69,81 @@ export default function AuditLogsPage() {
     }
   }
 
-  const handleFilterChange = (key: keyof AuditFilters, value: string) => {
-    setFilters(prev => ({ ...prev, [key]: value }))
-    setPagination(prev => ({ ...prev, page: 1 }))
-  }
-
-  const clearFilters = () => {
-    setFilters({
-      search: "",
-      action: "",
-      resource: "",
-      userId: "",
-      startDate: "",
-      endDate: ""
-    })
-    setPagination(prev => ({ ...prev, page: 1 }))
-  }
-
   const openDetailsDialog = (log: AuditLog) => {
     setSelectedLog(log)
     setIsDetailsDialogOpen(true)
   }
+
+  // Configuração das colunas da DataTable
+  const columns = [
+    {
+      key: 'user.name',
+      label: 'Usuário',
+      render: (log: AuditLog) => (
+        <div className="flex items-center gap-2">
+          <User className="h-4 w-4 text-gray-500" />
+          <div>
+            <div className="font-medium">{log.user.name || 'N/A'}</div>
+            <div className="text-sm text-gray-500">{log.user.email}</div>
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'action',
+      label: 'Ação',
+      render: (log: AuditLog) => (
+        <Badge variant={getActionBadgeVariant(log.action)} className="flex items-center gap-1 w-fit">
+          {getActionIcon(log.action)}
+          {log.action}
+        </Badge>
+      )
+    },
+    {
+      key: 'resource',
+      label: 'Recurso',
+      render: (log: AuditLog) => (
+        <div>
+          <div className="font-medium">{log.resource}</div>
+          {log.resourceId && (
+            <div className="text-sm text-gray-500">ID: {log.resourceId}</div>
+          )}
+        </div>
+      )
+    },
+    {
+      key: 'timestamp',
+      label: 'Data/Hora',
+      render: (log: AuditLog) => (
+        <div className="flex items-center gap-2">
+          <Calendar className="h-4 w-4 text-gray-500" />
+          <span className="text-sm">{formatDate(log.timestamp)}</span>
+        </div>
+      )
+    },
+    {
+      key: 'ipAddress',
+      label: 'IP',
+      render: (log: AuditLog) => (
+        <span className="text-sm font-mono">{log.ipAddress || 'N/A'}</span>
+      )
+    },
+    {
+      key: 'actions',
+      label: 'Ações',
+      render: (log: AuditLog) => (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => openDetailsDialog(log)}
+          className="flex items-center gap-1"
+        >
+          <Eye className="h-4 w-4" />
+          Detalhes
+        </Button>
+      )
+    }
+  ]
 
   const getActionBadgeVariant = (action: string) => {
     switch (action) {
@@ -181,7 +194,7 @@ export default function AuditLogsPage() {
 
   return (
     <AuthGuard requiredPermissions={["audit.read"]}>
-      <div className="container mx-auto py-8 px-4">
+      <div className="container mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
@@ -194,200 +207,17 @@ export default function AuditLogsPage() {
           </div>
         </div>
 
-        {/* Filtros */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Filter className="h-5 w-5" />
-              Filtros
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-              <div>
-                <Label htmlFor="search">Buscar</Label>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <Input
-                    id="search"
-                    placeholder="Buscar..."
-                    value={filters.search}
-                    onChange={(e) => handleFilterChange('search', e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <Label htmlFor="action">Ação</Label>
-                <Select value={filters.action} onValueChange={(value) => handleFilterChange('action', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Todas as ações" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">Todas as ações</SelectItem>
-                    <SelectItem value="CREATE">Criar</SelectItem>
-                    <SelectItem value="UPDATE">Atualizar</SelectItem>
-                    <SelectItem value="DELETE">Deletar</SelectItem>
-                    <SelectItem value="LOGIN">Login</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <Label htmlFor="resource">Recurso</Label>
-                <Select value={filters.resource} onValueChange={(value) => handleFilterChange('resource', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Todos os recursos" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">Todos os recursos</SelectItem>
-                    <SelectItem value="USER">Usuário</SelectItem>
-                    <SelectItem value="ROLE">Role</SelectItem>
-                    <SelectItem value="PERMISSION">Permissão</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <Label htmlFor="startDate">Data Inicial</Label>
-                <Input
-                  id="startDate"
-                  type="date"
-                  value={filters.startDate}
-                  onChange={(e) => handleFilterChange('startDate', e.target.value)}
-                />
-              </div>
-              
-              <div>
-                <Label htmlFor="endDate">Data Final</Label>
-                <Input
-                  id="endDate"
-                  type="date"
-                  value={filters.endDate}
-                  onChange={(e) => handleFilterChange('endDate', e.target.value)}
-                />
-              </div>
-              
-              <div className="flex items-end">
-                <Button variant="outline" onClick={clearFilters} className="w-full">
-                  Limpar Filtros
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Tabela de logs */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Logs ({pagination.total})</CardTitle>
-            <CardDescription>
-              Histórico de atividades do sistema
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {logs.length === 0 ? (
-              <div className="text-center py-8">
-                <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">Nenhum log encontrado</p>
-              </div>
-            ) : (
-              <>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Data/Hora</TableHead>
-                      <TableHead>Usuário</TableHead>
-                      <TableHead>Ação</TableHead>
-                      <TableHead>Recurso</TableHead>
-                      <TableHead>IP</TableHead>
-                      <TableHead className="text-right">Detalhes</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {logs.map((log) => (
-                      <TableRow key={log.id}>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-gray-500" />
-                            <span className="text-sm">{formatDate(log.timestamp)}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium">{log.user.name || 'N/A'}</p>
-                            <p className="text-sm text-gray-500">{log.user.email}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={getActionBadgeVariant(log.action)} className="flex items-center gap-1 w-fit">
-                            {getActionIcon(log.action)}
-                            {log.action}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium">{log.resource}</p>
-                            {log.resourceId && (
-                              <p className="text-sm text-gray-500 truncate max-w-32" title={log.resourceId}>
-                                ID: {log.resourceId}
-                              </p>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-sm font-mono">
-                            {log.ipAddress || 'N/A'}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openDetailsDialog(log)}
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                
-                {/* Paginação */}
-                <div className="flex items-center justify-between mt-4">
-                  <div className="text-sm text-gray-500">
-                    Mostrando {((pagination.page - 1) * pagination.limit) + 1} a {Math.min(pagination.page * pagination.limit, pagination.total)} de {pagination.total} registros
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
-                      disabled={pagination.page <= 1}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      Anterior
-                    </Button>
-                    <span className="text-sm">
-                      Página {pagination.page} de {pagination.pages}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
-                      disabled={pagination.page >= pagination.pages}
-                    >
-                      Próxima
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+        <UniversalComponents.DataTable
+          data={logs}
+          columns={columns}
+          searchPlaceholder="Buscar logs de auditoria..."
+          emptyMessage="Nenhum log de auditoria encontrado"
+          emptyIcon={<FileText className="h-12 w-12 text-gray-400" />}
+          title="Logs de Auditoria"
+          description="Visualize todas as atividades e alterações do sistema"
+          enableExport={true}
+          exportFileName="logs-auditoria"
+        />
 
         {/* Dialog de Detalhes */}
         <Dialog open={isDetailsDialogOpen} onOpenChange={setIsDetailsDialogOpen}>

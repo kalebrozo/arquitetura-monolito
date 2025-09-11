@@ -4,24 +4,24 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { AuthGuard } from "@/components/auth/auth-guard"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-
 import { toast } from "sonner"
-import { ArrowLeft, User, Save, X } from "lucide-react"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
+import { ArrowLeft, User } from "lucide-react"
+import { UniversalComponents } from "@/lib/components/universal"
+import { z } from "zod"
 
-interface UserForm {
-  name: string
-  email: string
-  password: string
-  confirmPassword: string
-  active: boolean
-  roleIds: string[]
-}
+// Schema de validação para criação de usuário
+const createUserSchema = z.object({
+  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
+  confirmPassword: z.string(),
+  active: z.string().transform((val) => val === 'true'),
+  roleIds: z.array(z.string()).default([])
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Senhas não coincidem",
+  path: ["confirmPassword"]
+})
 
 interface Role {
   id: string
@@ -33,15 +33,6 @@ function NewUserPageContent() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [roles, setRoles] = useState<Role[]>([])
-  const [form, setForm] = useState<UserForm>({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    active: true,
-    roleIds: []
-  })
-  const [errors, setErrors] = useState<Partial<UserForm>>({})
 
   const fetchRoles = async () => {
     try {
@@ -60,54 +51,60 @@ function NewUserPageContent() {
     fetchRoles()
   }, [])
 
-  const validateForm = (): boolean => {
-    const newErrors: Partial<UserForm> = {}
-
-    if (!form.name.trim()) {
-      newErrors.name = 'Nome é obrigatório'
+  // Campos do formulário
+  const formFields = [
+    {
+      name: 'name',
+      label: 'Nome Completo',
+      type: 'text' as const,
+      placeholder: 'Ex: João Silva',
+      required: true
+    },
+    {
+      name: 'email',
+      label: 'Email',
+      type: 'email' as const,
+      placeholder: 'Ex: joao@empresa.com',
+      required: true
+    },
+    {
+      name: 'password',
+      label: 'Senha',
+      type: 'password' as const,
+      placeholder: 'Mínimo 6 caracteres',
+      required: true
+    },
+    {
+      name: 'confirmPassword',
+      label: 'Confirmar Senha',
+      type: 'password' as const,
+      placeholder: 'Repita a senha',
+      required: true
+    },
+    {
+      name: 'active',
+      label: 'Status',
+      type: 'select' as const,
+      placeholder: 'Selecione o status',
+      required: true,
+      options: [
+        { label: 'Ativo', value: 'true' },
+        { label: 'Inativo', value: 'false' }
+      ]
+    },
+    {
+      name: 'roleIds',
+      label: 'Roles',
+      type: 'multiselect' as const,
+      placeholder: 'Selecione as roles',
+      options: roles.map(role => ({
+        label: `${role.name} - ${role.description}`,
+        value: role.id
+      }))
     }
+  ]
 
-    if (!form.email.trim()) {
-      newErrors.email = 'Email é obrigatório'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = 'Email inválido'
-    }
-
-    if (!form.password.trim()) {
-      newErrors.password = 'Senha é obrigatória'
-    } else if (form.password.length < 6) {
-      newErrors.password = 'Senha deve ter pelo menos 6 caracteres'
-    }
-
-    if (form.password !== form.confirmPassword) {
-      newErrors.confirmPassword = 'Senhas não coincidem'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleInputChange = (field: keyof UserForm, value: string | boolean | string[]) => {
-    setForm(prev => ({ ...prev, [field]: value }))
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }))
-    }
-  }
-
-  const handleRoleToggle = (roleId: string, checked: boolean) => {
-    const newRoleIds = checked 
-      ? [...form.roleIds, roleId]
-      : form.roleIds.filter(id => id !== roleId)
-    handleInputChange('roleIds', newRoleIds)
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!validateForm()) {
-      return
-    }
-
+  const handleSubmit = async (data: any) => {
     setLoading(true)
     try {
       const response = await fetch('/api/admin/users', {
@@ -116,11 +113,11 @@ function NewUserPageContent() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          password: form.password,
-          active: form.active,
-          roleIds: form.roleIds
+          name: data.name,
+          email: data.email,
+          password: data.password,
+          active: data.active,
+          roleIds: data.roleIds
         }),
       })
 
@@ -167,128 +164,17 @@ function NewUserPageContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Nome */}
-            <div className="space-y-2">
-              <Label htmlFor="name">Nome Completo *</Label>
-              <Input
-                id="name"
-                value={form.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
-                placeholder="Ex: João Silva"
-                className={errors.name ? 'border-red-500' : ''}
-              />
-              {errors.name && (
-                <p className="text-sm text-red-500">{errors.name}</p>
-              )}
-            </div>
-
-            {/* Email */}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email *</Label>
-              <Input
-                id="email"
-                type="email"
-                value={form.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
-                placeholder="Ex: joao@empresa.com"
-                className={errors.email ? 'border-red-500' : ''}
-              />
-              {errors.email && (
-                <p className="text-sm text-red-500">{errors.email}</p>
-              )}
-            </div>
-
-            {/* Senha */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="password">Senha *</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={form.password}
-                  onChange={(e) => handleInputChange('password', e.target.value)}
-                  placeholder="Mínimo 6 caracteres"
-                  className={errors.password ? 'border-red-500' : ''}
-                />
-                {errors.password && (
-                  <p className="text-sm text-red-500">{errors.password}</p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirmar Senha *</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  value={form.confirmPassword}
-                  onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                  placeholder="Repita a senha"
-                  className={errors.confirmPassword ? 'border-red-500' : ''}
-                />
-                {errors.confirmPassword && (
-                  <p className="text-sm text-red-500">{errors.confirmPassword}</p>
-                )}
-              </div>
-            </div>
-
-            {/* Status */}
-            <div className="space-y-2">
-              <Label htmlFor="active">Status</Label>
-              <Select
-                value={form.active ? "true" : "false"}
-                onValueChange={(value) => handleInputChange('active', value === "true")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">Ativo</SelectItem>
-                  <SelectItem value="false">Inativo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Roles */}
-            {roles.length > 0 && (
-              <div className="space-y-3">
-                <Label>Roles</Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {roles.map((role) => (
-                    <div key={role.id} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`role-${role.id}`}
-                        checked={form.roleIds.includes(role.id)}
-                        onCheckedChange={(checked) => handleRoleToggle(role.id, checked as boolean)}
-                      />
-                      <Label htmlFor={`role-${role.id}`} className="text-sm font-normal">
-                        <div>
-                          <div className="font-medium">{role.name}</div>
-                          <div className="text-gray-500 text-xs">{role.description}</div>
-                        </div>
-                      </Label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Botões */}
-            <div className="flex gap-4 pt-6">
-              <Button type="submit" disabled={loading}>
-                <Save className="h-4 w-4 mr-2" />
-                {loading ? 'Criando...' : 'Criar Usuário'}
-              </Button>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => router.back()}
-              >
-                <X className="h-4 w-4 mr-2" />
-                Cancelar
-              </Button>
-            </div>
-          </form>
+          <UniversalComponents.ValidatedForm
+            schema={createUserSchema}
+            onSubmit={handleSubmit}
+            fields={formFields}
+            loading={loading}
+            submitText="Criar Usuário"
+            defaultValues={{
+              active: 'true',
+              roleIds: []
+            }}
+          />
         </CardContent>
       </Card>
     </div>

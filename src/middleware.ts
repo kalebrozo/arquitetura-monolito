@@ -94,8 +94,14 @@ export async function middleware(request: NextRequest) {
     return applyCorsHeaders(response, origin)
   }
   
-  // Middleware simplificado - apenas permitir requisições
-  const response = NextResponse.next()
+  // Processar requisição
+  let response = NextResponse.next()
+  
+  // Aplicar invalidação de cache para operações que modificam dados
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
+    response = await cacheInvalidationMiddleware(request, response)
+  }
+  
   return applyCorsHeaders(response, origin)
 }
 

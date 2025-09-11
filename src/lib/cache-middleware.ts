@@ -22,6 +22,7 @@ export async function cacheInvalidationMiddleware(
     // Mapear rotas para tags de invalidação
     const invalidationMap: Record<string, string[]> = {
       '/api/users': ['users', 'user-list', 'user-stats'],
+      '/api/admin/users': ['users', 'user-list', 'user-stats', 'admin-users'],
       '/api/posts': ['posts', 'post-list', 'post-stats'],
       '/api/comments': ['comments', 'comment-list'],
       '/api/admin': ['admin-data', 'admin-stats'],

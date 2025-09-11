@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { Prisma } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import cache from '@/lib/cache';
+import { cacheService as cache } from '@/lib/cache'
 import { hasPermission } from '@/lib/permissions'
 
 // Schema de validação para criação de usuário
@@ -149,12 +149,12 @@ export async function GET(request: NextRequest) {
         page,
         limit,
         total,
-        pages: Math.ceil(total / limit)
+        totalPages: Math.ceil(total / limit)
       }
     }
 
-    // Cachear por 2 minutos
-    await cache.set(cacheKey, result, { ttl: 120 })
+    // Cachear por 30 segundos para atualizações mais rápidas
+    await cache.set(cacheKey, result, { ttl: 30 })
 
     return NextResponse.json(result)
 
@@ -254,9 +254,19 @@ export async function POST(request: NextRequest) {
       }
     )
 
-    // Invalidar cache de usuários
-    await cache.del('admin-users-*')
-    await cache.del('admin-stats-*')
+    // Invalidar cache relacionado
+    const invalidationPromises = [
+      // Listas de usuários
+      cache.del('users-*'),
+      cache.del('admin-users-*'),
+      // Estatísticas
+      cache.del('stats-*'),
+      cache.del('admin-stats-*'),
+    ];
+
+    await Promise.all(invalidationPromises);
+
+    console.log(`[Cache INVALIDATE] Admin user created: ${user.id}, invalidated related cache`);
 
     // Remover senha do resultado
     const { password, ...safeUser } = user

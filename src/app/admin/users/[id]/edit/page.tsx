@@ -4,19 +4,25 @@ import { useState, useEffect } from "react"
 import { useRouter, useParams } from "next/navigation"
 import { AuthGuard } from "@/components/auth/auth-guard"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
-import { ArrowLeft, User, Save, X } from "lucide-react"
-import { Checkbox } from "@/components/ui/checkbox"
+import { ArrowLeft, User } from "lucide-react"
+import { UniversalComponents } from "@/lib/components/universal"
+import { z } from "zod"
+
+// Schema de validação para edição de usuário
+const editUserSchema = z.object({
+  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  email: z.string().email("Email inválido"),
+  active: z.string().transform((val) => val === 'true').default('true'),
+  roleIds: z.array(z.string()).default([])
+})
 
 interface User {
   id: string
   name: string
   email: string
-  active: boolean
+  isActive: boolean
   createdAt: string
   userRoles?: {
     roleId: string
@@ -25,13 +31,6 @@ interface User {
       name: string
     }
   }[]
-}
-
-interface UserForm {
-  name: string
-  email: string
-  active: boolean
-  roleIds: string[]
 }
 
 interface Role {
@@ -49,13 +48,7 @@ function EditUserPageContent() {
   const [saving, setSaving] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [roles, setRoles] = useState<Role[]>([])
-  const [form, setForm] = useState<UserForm>({
-    name: '',
-    email: '',
-    active: true,
-    roleIds: []
-  })
-  const [errors, setErrors] = useState<Partial<UserForm>>({})
+  const [formData, setFormData] = useState<any>(null)
 
   useEffect(() => {
     if (userId) {
@@ -70,10 +63,10 @@ function EditUserPageContent() {
       if (response.ok) {
         const userData = await response.json()
         setUser(userData)
-        setForm({
+        setFormData({
           name: userData.name,
           email: userData.email,
-          active: userData.active,
+          active: userData.isActive ? 'true' : 'false',
           roleIds: userData.userRoles?.map((ur: any) => ur.roleId || ur.role?.id) || []
         })
       } else {
@@ -100,44 +93,46 @@ function EditUserPageContent() {
     }
   }
 
-  const validateForm = (): boolean => {
-    const newErrors: Partial<UserForm> = {}
-
-    if (!form.name.trim()) {
-      newErrors.name = 'Nome é obrigatório'
+  // Campos do formulário
+  const formFields = [
+    {
+      name: 'name',
+      label: 'Nome Completo',
+      type: 'text' as const,
+      placeholder: 'Ex: João Silva',
+      required: true
+    },
+    {
+      name: 'email',
+      label: 'Email',
+      type: 'email' as const,
+      placeholder: 'Ex: joao@empresa.com',
+      required: true
+    },
+    {
+      name: 'active',
+      label: 'Status',
+      type: 'select' as const,
+      placeholder: 'Selecione o status',
+      required: true,
+      options: [
+        { label: 'Ativo', value: 'true' },
+        { label: 'Inativo', value: 'false' }
+      ]
+    },
+    {
+      name: 'roleIds',
+      label: 'Roles',
+      type: 'multiselect' as const,
+      placeholder: 'Selecione as roles',
+      options: roles.map(role => ({
+        label: `${role.name} - ${role.description}`,
+        value: role.id
+      }))
     }
+  ]
 
-    if (!form.email.trim()) {
-      newErrors.email = 'Email é obrigatório'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = 'Email inválido'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleInputChange = (field: keyof UserForm, value: string | boolean | string[]) => {
-    setForm(prev => ({ ...prev, [field]: value }))
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }))
-    }
-  }
-
-  const handleRoleToggle = (roleId: string, checked: boolean) => {
-    const newRoleIds = checked 
-      ? [...form.roleIds, roleId]
-      : form.roleIds.filter(id => id !== roleId)
-    handleInputChange('roleIds', newRoleIds)
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!validateForm()) {
-      return
-    }
-
+  const handleSubmit = async (data: any) => {
     setSaving(true)
     try {
       const response = await fetch(`/api/admin/users/${userId}`, {
@@ -146,10 +141,10 @@ function EditUserPageContent() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          active: form.active,
-          roleIds: form.roleIds
+          name: data.name,
+          email: data.email,
+          active: data.active === 'true',
+          roleIds: data.roleIds
         }),
       })
 
@@ -216,104 +211,27 @@ function EditUserPageContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Nome */}
-            <div className="space-y-2">
-              <Label htmlFor="name">Nome Completo *</Label>
-              <Input
-                id="name"
-                value={form.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
-                placeholder="Ex: João Silva"
-                className={errors.name ? 'border-red-500' : ''}
+          {formData && (
+            <>
+              <UniversalComponents.ValidatedForm
+                schema={editUserSchema}
+                onSubmit={handleSubmit}
+                fields={formFields}
+                loading={saving}
+                submitText="Salvar Alterações"
+                defaultValues={formData}
               />
-              {errors.name && (
-                <p className="text-sm text-red-500">{errors.name}</p>
-              )}
-            </div>
-
-            {/* Email */}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email *</Label>
-              <Input
-                id="email"
-                type="email"
-                value={form.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
-                placeholder="Ex: joao@empresa.com"
-                className={errors.email ? 'border-red-500' : ''}
-              />
-              {errors.email && (
-                <p className="text-sm text-red-500">{errors.email}</p>
-              )}
-            </div>
-
-            {/* Status */}
-            <div className="space-y-2">
-              <Label htmlFor="active">Status</Label>
-              <Select
-                value={form.active ? "true" : "false"}
-                onValueChange={(value) => handleInputChange('active', value === "true")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">Ativo</SelectItem>
-                  <SelectItem value="false">Inativo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Roles */}
-            {roles.length > 0 && (
-              <div className="space-y-3">
-                <Label>Roles</Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {roles.map((role) => (
-                    <div key={role.id} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`role-${role.id}`}
-                        checked={form.roleIds.includes(role.id)}
-                        onCheckedChange={(checked) => handleRoleToggle(role.id, checked as boolean)}
-                      />
-                      <Label htmlFor={`role-${role.id}`} className="text-sm font-normal">
-                        <div>
-                          <div className="font-medium">{role.name}</div>
-                          <div className="text-gray-500 text-xs">{role.description}</div>
-                        </div>
-                      </Label>
-                    </div>
-                  ))}
+              
+              {/* Informações adicionais */}
+              <div className="bg-gray-50 p-4 rounded-lg mt-6">
+                <h4 className="font-medium text-gray-900 mb-2">Informações do Sistema</h4>
+                <div className="text-sm text-gray-600 space-y-1">
+                  <p><strong>ID:</strong> {user.id}</p>
+                  <p><strong>Criado em:</strong> {new Date(user.createdAt).toLocaleDateString('pt-BR')}</p>
                 </div>
               </div>
-            )}
-
-            {/* Informações adicionais */}
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <h4 className="font-medium text-gray-900 mb-2">Informações do Sistema</h4>
-              <div className="text-sm text-gray-600 space-y-1">
-                <p><strong>ID:</strong> {user.id}</p>
-                <p><strong>Criado em:</strong> {new Date(user.createdAt).toLocaleDateString('pt-BR')}</p>
-              </div>
-            </div>
-
-            {/* Botões */}
-            <div className="flex gap-4 pt-6">
-              <Button type="submit" disabled={saving}>
-                <Save className="h-4 w-4 mr-2" />
-                {saving ? 'Salvando...' : 'Salvar Alterações'}
-              </Button>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => router.back()}
-              >
-                <X className="h-4 w-4 mr-2" />
-                Cancelar
-              </Button>
-            </div>
-          </form>
+            </>
+          )}
         </CardContent>
       </Card>
     </div>

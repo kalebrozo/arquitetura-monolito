@@ -1,10 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { AlertTriangle, X } from 'lucide-react'
+import { AlertTriangle, X, User, Mail, Shield, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
 import {
   Dialog,
   DialogContent,
@@ -14,6 +16,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
+interface UserInfo {
+  name: string
+  email: string
+  roles?: { name: string }[]
+  createdAt?: string
+  isActive?: boolean
+}
+
 interface DeleteConfirmationModalProps {
   isOpen: boolean
   onClose: () => void
@@ -21,6 +31,7 @@ interface DeleteConfirmationModalProps {
   title: string
   description: string
   itemName?: string
+  userInfo?: UserInfo
   consequences?: string[]
   isLoading?: boolean
 }
@@ -32,6 +43,7 @@ export function DeleteConfirmationModal({
   title,
   description,
   itemName,
+  userInfo,
   consequences = [],
   isLoading = false
 }: DeleteConfirmationModalProps) {
@@ -98,7 +110,59 @@ export function DeleteConfirmationModal({
             {description}
           </DialogDescription>
 
-          {itemName && (
+          {userInfo && (
+            <div className="rounded-lg bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-950/20 dark:to-orange-950/20 p-4 border border-red-200 dark:border-red-800">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                  <User className="h-5 w-5 text-red-600 dark:text-red-400" />
+                </div>
+                <div className="flex-1 space-y-3">
+                  <div>
+                    <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base">
+                      {userInfo.name}
+                    </h4>
+                    <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      <Mail className="h-3 w-3" />
+                      <span>{userInfo.email}</span>
+                    </div>
+                  </div>
+                  
+                  {userInfo.roles && userInfo.roles.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <Shield className="h-3 w-3 text-gray-500" />
+                      <div className="flex flex-wrap gap-1">
+                        {userInfo.roles.map((role, index) => (
+                          <Badge key={index} variant="secondary" className="text-xs">
+                            {role.name}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {userInfo.createdAt && (
+                    <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                      <Calendar className="h-3 w-3" />
+                      <span>Criado em {new Date(userInfo.createdAt).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                  )}
+                  
+                  {userInfo.isActive !== undefined && (
+                    <div className="flex items-center gap-2">
+                      <div className={`h-2 w-2 rounded-full ${
+                        userInfo.isActive ? 'bg-green-500' : 'bg-gray-400'
+                      }`} />
+                      <span className="text-xs text-gray-600 dark:text-gray-400">
+                        {userInfo.isActive ? 'Usuário ativo' : 'Usuário inativo'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+          
+          {itemName && !userInfo && (
             <div className="rounded-md bg-gray-50 dark:bg-gray-800 p-3">
               <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                 Item a ser excluído:
@@ -110,15 +174,21 @@ export function DeleteConfirmationModal({
           )}
 
           {consequences.length > 0 && (
-            <div className="rounded-md bg-red-50 dark:bg-red-900/10 p-3 border border-red-200 dark:border-red-800">
-              <p className="text-sm font-medium text-red-800 dark:text-red-400 mb-2">
-                ⚠️ Consequências desta ação:
-              </p>
-              <ul className="text-sm text-red-700 dark:text-red-300 space-y-1">
+            <div className="rounded-lg bg-red-50 dark:bg-red-900/10 p-4 border border-red-200 dark:border-red-800">
+              <div className="flex items-center gap-2 mb-3">
+                <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
+                <p className="text-sm font-semibold text-red-800 dark:text-red-400">
+                  Atenção: Consequências desta ação
+                </p>
+              </div>
+              <Separator className="mb-3 bg-red-200 dark:bg-red-800" />
+              <ul className="text-sm text-red-700 dark:text-red-300 space-y-2">
                 {consequences.map((consequence, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="text-red-500 mt-0.5">•</span>
-                    <span>{consequence}</span>
+                  <li key={index} className="flex items-start gap-3">
+                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 mt-0.5 flex-shrink-0">
+                      <span className="text-red-600 dark:text-red-400 text-xs font-bold">!</span>
+                    </div>
+                    <span className="leading-5">{consequence}</span>
                   </li>
                 ))}
               </ul>

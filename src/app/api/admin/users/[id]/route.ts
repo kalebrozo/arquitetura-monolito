@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { requireAuth, hasPermission } from '@/lib/auth-helpers'
+import { cacheService as cache } from '@/lib/cache'
 
 // Schema de validação para atualização de usuário
 const updateUserSchema = z.object({
@@ -221,6 +222,21 @@ export async function PUT(
       }
     )
 
+    // Invalidar cache relacionado
+    const invalidationPromises = [
+      // Cache específico do usuário
+      cache.del(`user:${id}`),
+      // Listas de usuários
+      cache.del('users-*'),
+      cache.del('admin-users-*'),
+      // Estatísticas se o role mudou
+      ...(validatedData.roleIds ? [cache.del('stats-*')] : []),
+    ];
+
+    await Promise.all(invalidationPromises);
+
+    console.log(`[Cache INVALIDATE] Admin user updated: ${id}, invalidated related cache`);
+
     // Remover senha do resultado
     const { password, ...safeUser } = updatedUser
 
@@ -325,6 +341,21 @@ export async function DELETE(
     await prisma.user.delete({
       where: { id }
     })
+
+    // Invalidar cache relacionado
+    const invalidationPromises = [
+      // Cache específico do usuário
+      cache.del(`user:${id}`),
+      // Listas de usuários
+      cache.del('users-*'),
+      cache.del('admin-users-*'),
+      // Estatísticas
+      cache.del('stats-*'),
+    ];
+
+    await Promise.all(invalidationPromises);
+
+    console.log(`[Cache INVALIDATE] Admin user deleted: ${id}, invalidated related cache`);
 
     return NextResponse.json(
       { message: 'Usuário excluído com sucesso' },

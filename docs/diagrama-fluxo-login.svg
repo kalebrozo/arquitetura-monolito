@@ -1,0 +1,177 @@
+<svg width="1200" height="1400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; fill: #2c3e50; }
+      .subtitle { font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #34495e; }
+      .text { font-family: Arial, sans-serif; font-size: 12px; fill: #2c3e50; }
+      .small-text { font-family: Arial, sans-serif; font-size: 10px; fill: #7f8c8d; }
+      .start-end { fill: #27ae60; stroke: #1e8449; stroke-width: 2; }
+      .process { fill: #3498db; stroke: #2980b9; stroke-width: 2; }
+      .decision { fill: #f39c12; stroke: #e67e22; stroke-width: 2; }
+      .error { fill: #e74c3c; stroke: #c0392b; stroke-width: 2; }
+      .security { fill: #9b59b6; stroke: #8e44ad; stroke-width: 2; }
+      .arrow { stroke: #2c3e50; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrow-yes { stroke: #27ae60; stroke-width: 2; fill: none; marker-end: url(#arrowhead-green); }
+      .arrow-no { stroke: #e74c3c; stroke-width: 2; fill: none; marker-end: url(#arrowhead-red); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#27ae60" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c" />
+    </marker>
+  </defs>
+
+  <!-- Título -->
+  <text x="600" y="30" text-anchor="middle" class="title">Fluxo de Processo de Login</text>
+  <text x="600" y="50" text-anchor="middle" class="subtitle">Sistema de Autenticação Segura</text>
+
+  <!-- Início -->
+  <ellipse cx="600" cy="90" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="95" text-anchor="middle" class="text">INÍCIO</text>
+
+  <!-- Acesso à página de login -->
+  <rect x="520" y="140" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="160" text-anchor="middle" class="text">Usuário acessa</text>
+  <text x="600" y="175" text-anchor="middle" class="text">/auth/signin</text>
+
+  <!-- Verificação se já está logado -->
+  <polygon points="600,220 680,250 600,280 520,250" class="decision"/>
+  <text x="600" y="245" text-anchor="middle" class="text">Já está</text>
+  <text x="600" y="260" text-anchor="middle" class="text">autenticado?</text>
+
+  <!-- Redirecionamento para dashboard -->
+  <rect x="750" y="225" width="140" height="50" rx="5" class="process"/>
+  <text x="820" y="245" text-anchor="middle" class="text">Redirecionar para</text>
+  <text x="820" y="260" text-anchor="middle" class="text">Dashboard</text>
+
+  <!-- Exibir formulário de login -->
+  <rect x="520" y="320" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="340" text-anchor="middle" class="text">Exibir formulário</text>
+  <text x="600" y="355" text-anchor="middle" class="text">de login</text>
+
+  <!-- Usuário insere credenciais -->
+  <rect x="520" y="400" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="420" text-anchor="middle" class="text">Usuário insere</text>
+  <text x="600" y="435" text-anchor="middle" class="text">email e senha</text>
+
+  <!-- Validações frontend -->
+  <rect x="520" y="480" width="160" height="60" rx="5" class="security"/>
+  <text x="600" y="500" text-anchor="middle" class="text">Validações Frontend:</text>
+  <text x="600" y="515" text-anchor="middle" class="small-text">• Formato de email</text>
+  <text x="600" y="527" text-anchor="middle" class="small-text">• Senha não vazia</text>
+  <text x="600" y="539" text-anchor="middle" class="small-text">• Rate limiting por IP</text>
+
+  <!-- Envio para servidor -->
+  <rect x="520" y="570" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="590" text-anchor="middle" class="text">Envio para</text>
+  <text x="600" y="605" text-anchor="middle" class="text">/api/auth/signin</text>
+
+  <!-- Validações de segurança no servidor -->
+  <rect x="520" y="650" width="160" height="80" rx="5" class="security"/>
+  <text x="600" y="670" text-anchor="middle" class="text">Validações Servidor:</text>
+  <text x="600" y="685" text-anchor="middle" class="small-text">• Rate limiting usuário</text>
+  <text x="600" y="697" text-anchor="middle" class="small-text">• Conta não bloqueada</text>
+  <text x="600" y="709" text-anchor="middle" class="small-text">• Hash da senha</text>
+  <text x="600" y="721" text-anchor="middle" class="small-text">• Comparação no BD</text>
+
+  <!-- Credenciais válidas? -->
+  <polygon points="600,760 680,790 600,820 520,790" class="decision"/>
+  <text x="600" y="785" text-anchor="middle" class="text">Credenciais</text>
+  <text x="600" y="800" text-anchor="middle" class="text">válidas?</text>
+
+  <!-- Erro de autenticação -->
+  <rect x="300" y="765" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="785" text-anchor="middle" class="text">Erro de autenticação</text>
+  <text x="370" y="800" text-anchor="middle" class="text">Log da tentativa</text>
+
+  <!-- Verificar 2FA -->
+  <polygon points="600,860 680,890 600,920 520,890" class="decision"/>
+  <text x="600" y="885" text-anchor="middle" class="text">2FA</text>
+  <text x="600" y="900" text-anchor="middle" class="text">habilitado?</text>
+
+  <!-- Solicitar código 2FA -->
+  <rect x="750" y="865" width="140" height="50" rx="5" class="security"/>
+  <text x="820" y="885" text-anchor="middle" class="text">Solicitar código</text>
+  <text x="820" y="900" text-anchor="middle" class="text">TOTP</text>
+
+  <!-- Validar código 2FA -->
+  <polygon points="820,940 900,970 820,1000 740,970" class="decision"/>
+  <text x="820" y="965" text-anchor="middle" class="text">Código</text>
+  <text x="820" y="980" text-anchor="middle" class="text">válido?</text>
+
+  <!-- Criar sessão -->
+  <rect x="520" y="960" width="160" height="80" rx="5" class="process"/>
+  <text x="600" y="980" text-anchor="middle" class="text">Criar Sessão:</text>
+  <text x="600" y="995" text-anchor="middle" class="small-text">• Gerar token JWT</text>
+  <text x="600" y="1007" text-anchor="middle" class="small-text">• Registro de sessão</text>
+  <text x="600" y="1019" text-anchor="middle" class="small-text">• Atualizar último login</text>
+  <text x="600" y="1031" text-anchor="middle" class="small-text">• Log de evento</text>
+
+  <!-- Login bem-sucedido -->
+  <rect x="520" y="1070" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="1090" text-anchor="middle" class="text">Redirecionar para</text>
+  <text x="600" y="1105" text-anchor="middle" class="text">Dashboard</text>
+
+  <!-- Fim -->
+  <ellipse cx="600" cy="1160" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="1165" text-anchor="middle" class="text">FIM</text>
+
+  <!-- Setas -->
+  <line x1="600" y1="115" x2="600" y2="140" class="arrow"/>
+  <line x1="600" y1="190" x2="600" y2="220" class="arrow"/>
+  <line x1="680" y1="250" x2="750" y2="250" class="arrow-yes"/>
+  <line x1="600" y1="280" x2="600" y2="320" class="arrow-no"/>
+  <line x1="600" y1="370" x2="600" y2="400" class="arrow"/>
+  <line x1="600" y1="450" x2="600" y2="480" class="arrow"/>
+  <line x1="600" y1="540" x2="600" y2="570" class="arrow"/>
+  <line x1="600" y1="620" x2="600" y2="650" class="arrow"/>
+  <line x1="600" y1="730" x2="600" y2="760" class="arrow"/>
+  <line x1="520" y1="790" x2="440" y2="790" class="arrow-no"/>
+  <line x1="600" y1="820" x2="600" y2="860" class="arrow-yes"/>
+  <line x1="680" y1="890" x2="750" y2="890" class="arrow-yes"/>
+  <line x1="600" y1="920" x2="600" y2="960" class="arrow-no"/>
+  <line x1="820" y1="915" x2="820" y2="940" class="arrow"/>
+  <line x1="740" y1="970" x2="680" y2="970" class="arrow-no"/>
+  <line x1="680" y1="970" x2="680" y2="1000" class="arrow"/>
+  <line x1="680" y1="1000" x2="600" y2="1000" class="arrow"/>
+  <line x1="820" y1="1000" x2="820" y2="1020" class="arrow-yes"/>
+  <line x1="820" y1="1020" x2="680" y2="1020" class="arrow"/>
+  <line x1="680" y1="1020" x2="680" y2="1000" class="arrow"/>
+  <line x1="600" y1="1040" x2="600" y2="1070" class="arrow"/>
+  <line x1="600" y1="1120" x2="600" y2="1135" class="arrow"/>
+
+  <!-- Seta de erro para início -->
+  <path d="M 370 765 Q 200 700 200 400 Q 200 200 520 165" class="arrow-no"/>
+  <path d="M 370 815 Q 150 900 150 400 Q 150 200 520 165" class="arrow-no"/>
+  <path d="M 740 970 Q 950 900 950 400 Q 950 200 680 165" class="arrow-no"/>
+
+  <!-- Legendas -->
+  <g transform="translate(50, 1200)">
+    <text x="0" y="0" class="subtitle">Legenda:</text>
+    <rect x="0" y="10" width="20" height="15" class="start-end"/>
+    <text x="25" y="22" class="small-text">Início/Fim</text>
+    <rect x="100" y="10" width="20" height="15" class="process"/>
+    <text x="125" y="22" class="small-text">Processo</text>
+    <polygon points="200,10 220,17.5 200,25 180,17.5" class="decision"/>
+    <text x="225" y="22" class="small-text">Decisão</text>
+    <rect x="300" y="10" width="20" height="15" class="security"/>
+    <text x="325" y="22" class="small-text">Segurança</text>
+    <rect x="400" y="10" width="20" height="15" class="error"/>
+    <text x="425" y="22" class="small-text">Erro</text>
+  </g>
+
+  <!-- Labels nas setas -->
+  <text x="715" y="245" class="small-text">SIM</text>
+  <text x="610" y="305" class="small-text">NÃO</text>
+  <text x="460" y="785" class="small-text">NÃO</text>
+  <text x="610" y="845" class="small-text">SIM</text>
+  <text x="715" y="885" class="small-text">SIM</text>
+  <text x="610" y="945" class="small-text">NÃO</text>
+  <text x="700" y="965" class="small-text">NÃO</text>
+  <text x="830" y="1015" class="small-text">SIM</text>
+
+</svg>

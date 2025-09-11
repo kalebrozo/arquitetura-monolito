@@ -74,15 +74,13 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       permissions,
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
       categories,
       resources,
-      actions,
-      pagination: {
-        page,
-        limit,
-        total,
-        pages: Math.ceil(total / limit)
-      }
+      actions
     })
   } catch (error) {
     console.error('Erro ao buscar permissões:', error)

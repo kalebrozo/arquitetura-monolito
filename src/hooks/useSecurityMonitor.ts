@@ -283,7 +283,7 @@ export function useSecurityMonitor() {
   // Efeito para atualizar métricas periodicamente
   useEffect(() => {
     if (state.isRunning) {
-      const interval = setInterval(updateMetrics, 30000) // Atualizar a cada 30 segundos
+      const interval = setInterval(updateMetrics, 2 * 60 * 1000) // Atualizar a cada 2 minutos
       return () => clearInterval(interval)
     }
   }, [state.isRunning, updateMetrics])
@@ -339,7 +339,7 @@ export function useSecurityMetrics() {
     updateMetrics()
     
     // Configurar atualização periódica
-    const interval = setInterval(updateMetrics, 10000) // A cada 10 segundos
+    const interval = setInterval(updateMetrics, 2 * 60 * 1000) // A cada 2 minutos
     
     return () => clearInterval(interval)
   }, [updateMetrics])

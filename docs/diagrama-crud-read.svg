@@ -1,0 +1,190 @@
+<svg width="1200" height="1200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; fill: #2c3e50; }
+      .subtitle { font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #34495e; }
+      .text { font-family: Arial, sans-serif; font-size: 12px; fill: #2c3e50; }
+      .small-text { font-family: Arial, sans-serif; font-size: 10px; fill: #7f8c8d; }
+      .start-end { fill: #27ae60; stroke: #1e8449; stroke-width: 2; }
+      .process { fill: #3498db; stroke: #2980b9; stroke-width: 2; }
+      .decision { fill: #f39c12; stroke: #e67e22; stroke-width: 2; }
+      .error { fill: #e74c3c; stroke: #c0392b; stroke-width: 2; }
+      .security { fill: #9b59b6; stroke: #8e44ad; stroke-width: 2; }
+      .cache { fill: #1abc9c; stroke: #16a085; stroke-width: 2; }
+      .arrow { stroke: #2c3e50; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrow-yes { stroke: #27ae60; stroke-width: 2; fill: none; marker-end: url(#arrowhead-green); }
+      .arrow-no { stroke: #e74c3c; stroke-width: 2; fill: none; marker-end: url(#arrowhead-red); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#27ae60" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c" />
+    </marker>
+  </defs>
+
+  <!-- Título -->
+  <text x="600" y="30" text-anchor="middle" class="title">Fluxo CRUD - READ (Leitura de Usuários)</text>
+  <text x="600" y="50" text-anchor="middle" class="subtitle">Processo de Listagem e Visualização de Usuários</text>
+
+  <!-- Início -->
+  <ellipse cx="600" cy="90" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="95" text-anchor="middle" class="text">INÍCIO</text>
+
+  <!-- Acesso à página -->
+  <rect x="520" y="140" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="160" text-anchor="middle" class="text">Admin acessa</text>
+  <text x="600" y="175" text-anchor="middle" class="text">/admin/users</text>
+
+  <!-- Verificação de permissão -->
+  <polygon points="600,220 680,250 600,280 520,250" class="decision"/>
+  <text x="600" y="245" text-anchor="middle" class="text">Possui permissão</text>
+  <text x="600" y="260" text-anchor="middle" class="text">users.read?</text>
+
+  <!-- Acesso negado -->
+  <rect x="300" y="225" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="245" text-anchor="middle" class="text">Acesso Negado</text>
+  <text x="370" y="260" text-anchor="middle" class="text">Erro 403</text>
+
+  <!-- Verificar cache -->
+  <polygon points="600,320 680,350 600,380 520,350" class="decision"/>
+  <text x="600" y="345" text-anchor="middle" class="text">Cache válido</text>
+  <text x="600" y="360" text-anchor="middle" class="text">disponível?</text>
+
+  <!-- Retornar dados do cache -->
+  <rect x="800" y="325" width="160" height="50" rx="5" class="cache"/>
+  <text x="880" y="345" text-anchor="middle" class="text">Retornar dados</text>
+  <text x="880" y="360" text-anchor="middle" class="text">do cache Redis</text>
+
+  <!-- Buscar no banco -->
+  <rect x="520" y="420" width="160" height="60" rx="5" class="process"/>
+  <text x="600" y="440" text-anchor="middle" class="text">Buscar usuários</text>
+  <text x="600" y="455" text-anchor="middle" class="text">no banco de dados</text>
+  <text x="600" y="470" text-anchor="middle" class="small-text">(com filtros e paginação)</text>
+
+  <!-- Aplicar filtros -->
+  <rect x="520" y="510" width="160" height="80" rx="5" class="security"/>
+  <text x="600" y="530" text-anchor="middle" class="text">Aplicar filtros:</text>
+  <text x="600" y="545" text-anchor="middle" class="small-text">• Status (ativo/inativo)</text>
+  <text x="600" y="557" text-anchor="middle" class="small-text">• Roles específicas</text>
+  <text x="600" y="569" text-anchor="middle" class="small-text">• Busca por nome/email</text>
+  <text x="600" y="581" text-anchor="middle" class="small-text">• Paginação (limit/offset)</text>
+
+  <!-- Dados encontrados? -->
+  <polygon points="600,620 680,650 600,680 520,650" class="decision"/>
+  <text x="600" y="645" text-anchor="middle" class="text">Dados</text>
+  <text x="600" y="660" text-anchor="middle" class="text">encontrados?</text>
+
+  <!-- Lista vazia -->
+  <rect x="300" y="625" width="140" height="50" rx="5" class="process"/>
+  <text x="370" y="645" text-anchor="middle" class="text">Retornar lista</text>
+  <text x="370" y="660" text-anchor="middle" class="text">vazia</text>
+
+  <!-- Processar dados -->
+  <rect x="520" y="720" width="160" height="80" rx="5" class="process"/>
+  <text x="600" y="740" text-anchor="middle" class="text">Processar dados:</text>
+  <text x="600" y="755" text-anchor="middle" class="small-text">• Remover dados sensíveis</text>
+  <text x="600" y="767" text-anchor="middle" class="small-text">• Formatar timestamps</text>
+  <text x="600" y="779" text-anchor="middle" class="small-text">• Calcular metadados</text>
+  <text x="600" y="791" text-anchor="middle" class="small-text">• Preparar paginação</text>
+
+  <!-- Armazenar no cache -->
+  <rect x="520" y="830" width="160" height="50" rx="5" class="cache"/>
+  <text x="600" y="850" text-anchor="middle" class="text">Armazenar no</text>
+  <text x="600" y="865" text-anchor="middle" class="text">cache Redis</text>
+
+  <!-- Retornar resposta -->
+  <rect x="520" y="910" width="160" height="80" rx="5" class="process"/>
+  <text x="600" y="930" text-anchor="middle" class="text">Retornar resposta:</text>
+  <text x="600" y="945" text-anchor="middle" class="small-text">• Lista de usuários</text>
+  <text x="600" y="957" text-anchor="middle" class="small-text">• Metadados paginação</text>
+  <text x="600" y="969" text-anchor="middle" class="small-text">• Total de registros</text>
+  <text x="600" y="981" text-anchor="middle" class="small-text">• Filtros aplicados</text>
+
+  <!-- Renderizar interface -->
+  <rect x="520" y="1020" width="160" height="60" rx="5" class="process"/>
+  <text x="600" y="1040" text-anchor="middle" class="text">Renderizar interface</text>
+  <text x="600" y="1055" text-anchor="middle" class="text">com dados recebidos</text>
+  <text x="600" y="1070" text-anchor="middle" class="small-text">(tabela + controles)</text>
+
+  <!-- Fim -->
+  <ellipse cx="600" cy="1130" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="1135" text-anchor="middle" class="text">FIM</text>
+
+  <!-- Setas principais -->
+  <line x1="600" y1="115" x2="600" y2="140" class="arrow"/>
+  <line x1="600" y1="190" x2="600" y2="220" class="arrow"/>
+  <line x1="520" y1="250" x2="440" y2="250" class="arrow-no"/>
+  <line x1="600" y1="280" x2="600" y2="320" class="arrow-yes"/>
+  <line x1="680" y1="350" x2="800" y2="350" class="arrow-yes"/>
+  <line x1="600" y1="380" x2="600" y2="420" class="arrow-no"/>
+  <line x1="600" y1="480" x2="600" y2="510" class="arrow"/>
+  <line x1="600" y1="590" x2="600" y2="620" class="arrow"/>
+  <line x1="520" y1="650" x2="440" y2="650" class="arrow-no"/>
+  <line x1="600" y1="680" x2="600" y2="720" class="arrow-yes"/>
+  <line x1="600" y1="800" x2="600" y2="830" class="arrow"/>
+  <line x1="600" y1="880" x2="600" y2="910" class="arrow"/>
+  <line x1="600" y1="990" x2="600" y2="1020" class="arrow"/>
+  <line x1="600" y1="1080" x2="600" y2="1105" class="arrow"/>
+
+  <!-- Seta do cache para renderização -->
+  <path d="M 880 375 Q 950 500 950 1050 Q 950 1050 680 1050" class="arrow-yes"/>
+
+  <!-- Seta da lista vazia para renderização -->
+  <path d="M 370 675 Q 250 850 250 1050 Q 250 1050 520 1050" class="arrow"/>
+
+  <!-- Seta de acesso negado para fim -->
+  <path d="M 370 275 Q 200 700 200 1135 Q 200 1135 520 1135" class="arrow-no"/>
+
+  <!-- Legendas -->
+  <g transform="translate(50, 1000)">
+    <text x="0" y="0" class="subtitle">Legenda:</text>
+    <rect x="0" y="10" width="20" height="15" class="start-end"/>
+    <text x="25" y="22" class="small-text">Início/Fim</text>
+    <rect x="100" y="10" width="20" height="15" class="process"/>
+    <text x="125" y="22" class="small-text">Processo</text>
+    <polygon points="200,10 220,17.5 200,25 180,17.5" class="decision"/>
+    <text x="225" y="22" class="small-text">Decisão</text>
+    <rect x="300" y="10" width="20" height="15" class="cache"/>
+    <text x="325" y="22" class="small-text">Cache</text>
+    <rect x="400" y="10" width="20" height="15" class="security"/>
+    <text x="425" y="22" class="small-text">Filtros</text>
+    <rect x="500" y="10" width="20" height="15" class="error"/>
+    <text x="525" y="22" class="small-text">Erro</text>
+  </g>
+
+  <!-- Labels nas setas -->
+  <text x="460" y="245" class="small-text">NÃO</text>
+  <text x="610" y="305" class="small-text">SIM</text>
+  <text x="740" y="345" class="small-text">SIM</text>
+  <text x="610" y="405" class="small-text">NÃO</text>
+  <text x="460" y="645" class="small-text">NÃO</text>
+  <text x="610" y="705" class="small-text">SIM</text>
+
+  <!-- Notas importantes -->
+  <g transform="translate(750, 450)">
+    <rect x="0" y="0" width="220" height="140" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Otimizações:</text>
+    <text x="10" y="40" class="small-text">• Cache Redis para performance</text>
+    <text x="10" y="55" class="small-text">• Paginação para grandes volumes</text>
+    <text x="10" y="70" class="small-text">• Filtros no banco de dados</text>
+    <text x="10" y="85" class="small-text">• Índices otimizados</text>
+    <text x="10" y="100" class="small-text">• Lazy loading de dados</text>
+    <text x="10" y="115" class="small-text">• Compressão de resposta</text>
+    <text x="10" y="130" class="small-text">• TTL configurável no cache</text>
+  </g>
+
+  <g transform="translate(750, 620)">
+    <rect x="0" y="0" width="220" height="120" fill="#fdf2e9" stroke="#e67e22" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Segurança:</text>
+    <text x="10" y="40" class="small-text">• Verificação de permissões</text>
+    <text x="10" y="55" class="small-text">• Filtragem de dados sensíveis</text>
+    <text x="10" y="70" class="small-text">• Sanitização de parâmetros</text>
+    <text x="10" y="85" class="small-text">• Rate limiting por usuário</text>
+    <text x="10" y="100" class="small-text">• Log de acessos</text>
+  </g>
+
+</svg>

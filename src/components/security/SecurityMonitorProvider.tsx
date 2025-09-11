@@ -222,7 +222,7 @@ export function SecurityMonitorProvider({ children }: SecurityMonitorProviderPro
       // Configurar atualização periódica
       const interval = setInterval(() => {
         updateMetrics()
-      }, 30000) // A cada 30 segundos
+      }, 2 * 60 * 1000) // A cada 2 minutos
       
       return () => clearInterval(interval)
     }

@@ -3,21 +3,28 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
 import { ArrowLeft, Shield, Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { AuthGuard } from '@/components/auth/auth-guard'
+import { UniversalComponents } from '@/lib/components/universal'
+import { z } from 'zod'
 
 interface Permission {
   id: string
   name: string
   description: string
 }
+
+// Schema de validação
+const createRoleSchema = z.object({
+  name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
+  description: z.string().min(10, 'Descrição deve ter pelo menos 10 caracteres'),
+  permissionIds: z.array(z.string()).default([])
+})
 
 interface CreateRoleData {
   name: string
@@ -29,11 +36,7 @@ export default function NewRolePage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [permissions, setPermissions] = useState<Permission[]>([])
-  const [formData, setFormData] = useState<CreateRoleData>({
-    name: '',
-    description: '',
-    permissionIds: []
-  })
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([])
 
   useEffect(() => {
     fetchPermissions()
@@ -52,24 +55,21 @@ export default function NewRolePage() {
   }
 
   const handlePermissionToggle = (permissionId: string) => {
-    setFormData(prev => ({
-      ...prev,
-      permissionIds: prev.permissionIds.includes(permissionId)
-        ? prev.permissionIds.filter(id => id !== permissionId)
-        : [...prev.permissionIds, permissionId]
-    }))
+    setSelectedPermissions(prev => 
+      prev.includes(permissionId)
+        ? prev.filter(id => id !== permissionId)
+        : [...prev, permissionId]
+    )
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!formData.name.trim() || !formData.description.trim()) {
-      toast.error('Nome e descrição são obrigatórios')
-      return
-    }
-
+  const handleSubmit = async (data: CreateRoleData) => {
     try {
       setLoading(true)
+      const formData = {
+        ...data,
+        permissionIds: selectedPermissions
+      }
+      
       const response = await fetch('/api/admin/roles', {
         method: 'POST',
         headers: {
@@ -91,6 +91,24 @@ export default function NewRolePage() {
       setLoading(false)
     }
   }
+
+  // Campos do formulário
+  const formFields = [
+    {
+      name: 'name',
+      label: 'Nome da Role',
+      type: 'text' as const,
+      placeholder: 'Ex: Administrador, Editor, Visualizador',
+      required: true
+    },
+    {
+      name: 'description',
+      label: 'Descrição',
+      type: 'textarea' as const,
+      placeholder: 'Descreva as responsabilidades desta role',
+      required: true
+    }
+  ]
 
   // Agrupar permissões por categoria
   const groupedPermissions = permissions.reduce((acc, permission) => {
@@ -128,39 +146,16 @@ export default function NewRolePage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Informações Básicas */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Informações Básicas</CardTitle>
-              <CardDescription>
-                Defina o nome e descrição da role
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="name">Nome da Role *</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="Ex: Administrador, Editor, Visualizador"
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="description">Descrição *</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="Descreva as responsabilidades desta role"
-                  rows={3}
-                  required
-                />
-              </div>
-            </CardContent>
-          </Card>
+        <UniversalComponents.ValidatedForm
+          schema={createRoleSchema}
+          onSubmit={handleSubmit}
+          fields={formFields}
+          submitText="Criar Role"
+          submitIcon={<Save className="h-4 w-4" />}
+          isLoading={loading}
+          className="space-y-6"
+        >
+          {/* Informações Básicas são renderizadas pelo ValidatedForm */}
 
           {/* Permissões */}
           <Card>
@@ -187,7 +182,7 @@ export default function NewRolePage() {
                         <div key={permission.id} className="flex items-start space-x-3">
                           <Checkbox
                             id={`perm-${permission.id}`}
-                            checked={formData.permissionIds.includes(permission.id)}
+                            checked={selectedPermissions.includes(permission.id)}
                             onCheckedChange={() => handlePermissionToggle(permission.id)}
                           />
                           <Label htmlFor={`perm-${permission.id}`} className="text-sm cursor-pointer">
@@ -202,23 +197,8 @@ export default function NewRolePage() {
               </div>
             </CardContent>
           </Card>
+        </UniversalComponents.ValidatedForm>
 
-          {/* Ações */}
-          <div className="flex justify-end gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push('/admin/roles')}
-              disabled={loading}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={loading} className="flex items-center gap-2">
-              <Save className="h-4 w-4" />
-              {loading ? 'Criando...' : 'Criar Role'}
-            </Button>
-          </div>
-        </form>
       </div>
     </AuthGuard>
   )

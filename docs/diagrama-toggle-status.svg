@@ -1,0 +1,184 @@
+<svg width="1200" height="1100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; fill: #2c3e50; }
+      .subtitle { font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #34495e; }
+      .text { font-family: Arial, sans-serif; font-size: 12px; fill: #2c3e50; }
+      .small-text { font-family: Arial, sans-serif; font-size: 10px; fill: #7f8c8d; }
+      .start-end { fill: #27ae60; stroke: #1e8449; stroke-width: 2; }
+      .process { fill: #3498db; stroke: #2980b9; stroke-width: 2; }
+      .decision { fill: #f39c12; stroke: #e67e22; stroke-width: 2; }
+      .error { fill: #e74c3c; stroke: #c0392b; stroke-width: 2; }
+      .security { fill: #9b59b6; stroke: #8e44ad; stroke-width: 2; }
+      .realtime { fill: #1abc9c; stroke: #16a085; stroke-width: 2; }
+      .arrow { stroke: #2c3e50; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrow-yes { stroke: #27ae60; stroke-width: 2; fill: none; marker-end: url(#arrowhead-green); }
+      .arrow-no { stroke: #e74c3c; stroke-width: 2; fill: none; marker-end: url(#arrowhead-red); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#27ae60" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c" />
+    </marker>
+  </defs>
+
+  <!-- Título -->
+  <text x="600" y="30" text-anchor="middle" class="title">Fluxo de Toggle de Status do Usuário</text>
+  <text x="600" y="50" text-anchor="middle" class="subtitle">Atualização em Tempo Real do Status (Ativo/Inativo)</text>
+
+  <!-- Início -->
+  <ellipse cx="600" cy="90" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="95" text-anchor="middle" class="text">INÍCIO</text>
+
+  <!-- Admin clica no switch -->
+  <rect x="520" y="140" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="160" text-anchor="middle" class="text">Admin clica no</text>
+  <text x="600" y="175" text-anchor="middle" class="text">Switch de Status</text>
+
+  <!-- Verificação de permissão -->
+  <polygon points="600,220 680,250 600,280 520,250" class="decision"/>
+  <text x="600" y="245" text-anchor="middle" class="text">Possui permissão</text>
+  <text x="600" y="260" text-anchor="middle" class="text">users.update?</text>
+
+  <!-- Acesso negado -->
+  <rect x="300" y="225" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="245" text-anchor="middle" class="text">Acesso Negado</text>
+  <text x="370" y="260" text-anchor="middle" class="text">Reverter switch</text>
+
+  <!-- Atualização otimista da UI -->
+  <rect x="520" y="320" width="160" height="60" rx="5" class="realtime"/>
+  <text x="600" y="340" text-anchor="middle" class="text">Atualização</text>
+  <text x="600" y="355" text-anchor="middle" class="text">Otimista da UI</text>
+  <text x="600" y="370" text-anchor="middle" class="small-text">(feedback imediato)</text>
+
+  <!-- Submissão para API -->
+  <rect x="520" y="410" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="430" text-anchor="middle" class="text">PATCH para</text>
+  <text x="600" y="445" text-anchor="middle" class="text">/api/admin/users/[id]/toggle</text>
+
+  <!-- Validações backend -->
+  <rect x="520" y="490" width="160" height="100" rx="5" class="security"/>
+  <text x="600" y="510" text-anchor="middle" class="text">Validações Backend:</text>
+  <text x="600" y="525" text-anchor="middle" class="small-text">• Verificar permissões</text>
+  <text x="600" y="537" text-anchor="middle" class="small-text">• Usuário existe</text>
+  <text x="600" y="549" text-anchor="middle" class="small-text">• Não é admin principal</text>
+  <text x="600" y="561" text-anchor="middle" class="small-text">• Não é próprio usuário</text>
+  <text x="600" y="573" text-anchor="middle" class="small-text">• Regras de negócio</text>
+
+  <!-- Validações passaram? -->
+  <polygon points="600,620 680,650 600,680 520,650" class="decision"/>
+  <text x="600" y="645" text-anchor="middle" class="text">Validações</text>
+  <text x="600" y="660" text-anchor="middle" class="text">passaram?</text>
+
+  <!-- Erro - reverter UI -->
+  <rect x="300" y="625" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="645" text-anchor="middle" class="text">Erro - Reverter</text>
+  <text x="370" y="660" text-anchor="middle" class="text">estado da UI</text>
+
+  <!-- Processamento no servidor -->
+  <rect x="520" y="720" width="160" height="100" rx="5" class="process"/>
+  <text x="600" y="740" text-anchor="middle" class="text">Processamento:</text>
+  <text x="600" y="755" text-anchor="middle" class="small-text">• Atualizar status no BD</text>
+  <text x="600" y="767" text-anchor="middle" class="small-text">• Log de auditoria</text>
+  <text x="600" y="779" text-anchor="middle" class="small-text">• Invalidar cache</text>
+  <text x="600" y="791" text-anchor="middle" class="small-text">• Invalidar sessões (se inativo)</text>
+  <text x="600" y="803" text-anchor="middle" class="small-text">• Notificar mudança</text>
+
+  <!-- Resposta de sucesso -->
+  <rect x="520" y="850" width="160" height="60" rx="5" class="realtime"/>
+  <text x="600" y="870" text-anchor="middle" class="text">Resposta de Sucesso</text>
+  <text x="600" y="885" text-anchor="middle" class="text">Confirmar estado</text>
+  <text x="600" y="900" text-anchor="middle" class="small-text">(UI já atualizada)</text>
+
+  <!-- Fim -->
+  <ellipse cx="600" cy="950" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="955" text-anchor="middle" class="text">FIM</text>
+
+  <!-- Setas principais -->
+  <line x1="600" y1="115" x2="600" y2="140" class="arrow"/>
+  <line x1="600" y1="190" x2="600" y2="220" class="arrow"/>
+  <line x1="520" y1="250" x2="440" y2="250" class="arrow-no"/>
+  <line x1="600" y1="280" x2="600" y2="320" class="arrow-yes"/>
+  <line x1="600" y1="380" x2="600" y2="410" class="arrow"/>
+  <line x1="600" y1="460" x2="600" y2="490" class="arrow"/>
+  <line x1="600" y1="590" x2="600" y2="620" class="arrow"/>
+  <line x1="520" y1="650" x2="440" y2="650" class="arrow-no"/>
+  <line x1="600" y1="680" x2="600" y2="720" class="arrow-yes"/>
+  <line x1="600" y1="820" x2="600" y2="850" class="arrow"/>
+  <line x1="600" y1="910" x2="600" y2="925" class="arrow"/>
+
+  <!-- Setas de erro para fim -->
+  <path d="M 370 275 Q 200 600 200 955 Q 200 955 520 955" class="arrow-no"/>
+  <path d="M 370 675 Q 150 800 150 955 Q 150 955 520 955" class="arrow-no"/>
+
+  <!-- Legendas -->
+  <g transform="translate(50, 850)">
+    <text x="0" y="0" class="subtitle">Legenda:</text>
+    <rect x="0" y="10" width="20" height="15" class="start-end"/>
+    <text x="25" y="22" class="small-text">Início/Fim</text>
+    <rect x="100" y="10" width="20" height="15" class="process"/>
+    <text x="125" y="22" class="small-text">Processo</text>
+    <polygon points="200,10 220,17.5 200,25 180,17.5" class="decision"/>
+    <text x="225" y="22" class="small-text">Decisão</text>
+    <rect x="300" y="10" width="20" height="15" class="realtime"/>
+    <text x="325" y="22" class="small-text">Tempo Real</text>
+    <rect x="420" y="10" width="20" height="15" class="security"/>
+    <text x="445" y="22" class="small-text">Segurança</text>
+    <rect x="520" y="10" width="20" height="15" class="error"/>
+    <text x="545" y="22" class="small-text">Erro</text>
+  </g>
+
+  <!-- Labels nas setas -->
+  <text x="460" y="245" class="small-text">NÃO</text>
+  <text x="610" y="305" class="small-text">SIM</text>
+  <text x="460" y="645" class="small-text">NÃO</text>
+  <text x="610" y="705" class="small-text">SIM</text>
+
+  <!-- Notas importantes -->
+  <g transform="translate(750, 200)">
+    <rect x="0" y="0" width="220" height="140" fill="#e8f5e8" stroke="#27ae60" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">✨ UX Otimizada:</text>
+    <text x="10" y="40" class="small-text">• Feedback visual imediato</text>
+    <text x="10" y="55" class="small-text">• Atualização otimista</text>
+    <text x="10" y="70" class="small-text">• Rollback em caso de erro</text>
+    <text x="10" y="85" class="small-text">• Loading states visuais</text>
+    <text x="10" y="100" class="small-text">• Animações suaves</text>
+    <text x="10" y="115" class="small-text">• Múltiplas formas de interação</text>
+    <text x="10" y="130" class="small-text">• Acessibilidade completa</text>
+  </g>
+
+  <g transform="translate(750, 370)">
+    <rect x="0" y="0" width="220" height="120" fill="#fdf2e9" stroke="#e67e22" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Segurança:</text>
+    <text x="10" y="40" class="small-text">• Verificação de permissões</text>
+    <text x="10" y="55" class="small-text">• Proteção contra auto-bloqueio</text>
+    <text x="10" y="70" class="small-text">• Auditoria de mudanças</text>
+    <text x="10" y="85" class="small-text">• Invalidação de sessões</text>
+    <text x="10" y="100" class="small-text">• Rate limiting</text>
+  </g>
+
+  <g transform="translate(750, 520)">
+    <rect x="0" y="0" width="220" height="100" fill="#eaf2f8" stroke="#3498db" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Performance:</text>
+    <text x="10" y="40" class="small-text">• Operação atômica no BD</text>
+    <text x="10" y="55" class="small-text">• Cache invalidation seletiva</text>
+    <text x="10" y="70" class="small-text">• Debounce de requisições</text>
+    <text x="10" y="85" class="small-text">• Resposta rápida da API</text>
+  </g>
+
+  <!-- Fluxo de dados em tempo real -->
+  <g transform="translate(50, 300)">
+    <rect x="0" y="0" width="180" height="120" fill="#f0f8ff" stroke="#3498db" stroke-width="1" rx="5" stroke-dasharray="5,5"/>
+    <text x="10" y="20" class="subtitle">Fluxo Otimista:</text>
+    <text x="10" y="40" class="small-text">1. Click → UI atualiza</text>
+    <text x="10" y="55" class="small-text">2. Requisição em background</text>
+    <text x="10" y="70" class="small-text">3. Sucesso → Confirma estado</text>
+    <text x="10" y="85" class="small-text">4. Erro → Reverte UI</text>
+    <text x="10" y="100" class="small-text">5. Notifica resultado</text>
+  </g>
+
+</svg>

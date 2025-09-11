@@ -3,15 +3,15 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
 import { ArrowLeft, Shield, Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { AuthGuard } from '@/components/auth/auth-guard'
+import { UniversalComponents } from '@/lib/components/universal'
+import { z } from 'zod'
 
 interface Permission {
   id: string
@@ -25,6 +25,13 @@ interface Role {
   description: string
   permissions: Permission[]
 }
+
+// Schema de validação
+const updateRoleSchema = z.object({
+  name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
+  description: z.string().min(10, 'Descrição deve ter pelo menos 10 caracteres'),
+  permissionIds: z.array(z.string()).default([])
+})
 
 interface UpdateRoleData {
   name: string
@@ -41,7 +48,8 @@ export default function EditRolePage() {
   const [initialLoading, setInitialLoading] = useState(true)
   const [permissions, setPermissions] = useState<Permission[]>([])
   const [role, setRole] = useState<Role | null>(null)
-  const [formData, setFormData] = useState<UpdateRoleData>({
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([])
+  const [defaultValues, setDefaultValues] = useState<UpdateRoleData>({
     name: '',
     description: '',
     permissionIds: []
@@ -65,10 +73,12 @@ export default function EditRolePage() {
           permissions: role.rolePermissions?.map((rp: any) => rp.permission) || []
         }
         setRole(roleData)
-        setFormData({
+        const permissionIds = roleData.permissions.map((p: Permission) => p.id)
+        setSelectedPermissions(permissionIds)
+        setDefaultValues({
           name: roleData.name,
           description: roleData.description,
-          permissionIds: roleData.permissions.map((p: Permission) => p.id)
+          permissionIds
         })
       } else {
         toast.error('Role não encontrada')
@@ -95,24 +105,21 @@ export default function EditRolePage() {
   }
 
   const handlePermissionToggle = (permissionId: string) => {
-    setFormData(prev => ({
-      ...prev,
-      permissionIds: prev.permissionIds.includes(permissionId)
-        ? prev.permissionIds.filter(id => id !== permissionId)
-        : [...prev.permissionIds, permissionId]
-    }))
+    setSelectedPermissions(prev => 
+      prev.includes(permissionId)
+        ? prev.filter(id => id !== permissionId)
+        : [...prev, permissionId]
+    )
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!formData.name.trim() || !formData.description.trim()) {
-      toast.error('Nome e descrição são obrigatórios')
-      return
-    }
-
+  const handleSubmit = async (data: UpdateRoleData) => {
     try {
       setLoading(true)
+      const formData = {
+        ...data,
+        permissionIds: selectedPermissions
+      }
+      
       const response = await fetch(`/api/admin/roles/${roleId}`, {
         method: 'PUT',
         headers: {
@@ -134,6 +141,24 @@ export default function EditRolePage() {
       setLoading(false)
     }
   }
+
+  // Campos do formulário
+  const formFields = [
+    {
+      name: 'name',
+      label: 'Nome da Role',
+      type: 'text' as const,
+      placeholder: 'Ex: Administrador, Editor, Visualizador',
+      required: true
+    },
+    {
+      name: 'description',
+      label: 'Descrição',
+      type: 'textarea' as const,
+      placeholder: 'Descreva as responsabilidades desta role',
+      required: true
+    }
+  ]
 
   // Agrupar permissões por categoria
   const groupedPermissions = permissions.reduce((acc, permission) => {
@@ -191,46 +216,29 @@ export default function EditRolePage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Informações Básicas */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Informações Básicas</CardTitle>
-              <CardDescription>
-                Edite o nome e descrição da role
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="name">Nome da Role *</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="Ex: Administrador, Editor, Visualizador"
-                  required
-                  disabled={role.name === 'admin'} // Não permitir editar role admin
-                />
-                {role.name === 'admin' && (
-                  <p className="text-sm text-amber-600 mt-1">
-                    ⚠️ O nome da role "admin" não pode ser alterado por questões de segurança.
-                  </p>
-                )}
-              </div>
-              <div>
-                <Label htmlFor="description">Descrição *</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="Descreva as responsabilidades desta role"
-                  rows={3}
-                  required
-                />
-              </div>
-            </CardContent>
-          </Card>
-
+        <UniversalComponents.ValidatedForm
+          schema={updateRoleSchema}
+          onSubmit={handleSubmit}
+          fields={formFields.map(field => ({
+            ...field,
+            disabled: field.name === 'name' && role.name === 'admin'
+          }))}
+          defaultValues={defaultValues}
+          submitText="Atualizar Role"
+          submitIcon={<Save className="h-4 w-4" />}
+          isLoading={loading}
+          className="space-y-6"
+        >
+          {/* Informações Básicas são renderizadas pelo ValidatedForm */}
+          {role.name === 'admin' && (
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-sm text-amber-600">
+                  ⚠️ O nome da role "admin" não pode ser alterado por questões de segurança.
+                </p>
+              </CardContent>
+            </Card>
+          )}
           {/* Permissões */}
           <Card>
             <CardHeader>
@@ -256,7 +264,7 @@ export default function EditRolePage() {
                         <div key={permission.id} className="flex items-start space-x-3">
                           <Checkbox
                             id={`perm-${permission.id}`}
-                            checked={formData.permissionIds.includes(permission.id)}
+                            checked={selectedPermissions.includes(permission.id)}
                             onCheckedChange={() => handlePermissionToggle(permission.id)}
                             disabled={role.name === 'admin'} // Não permitir editar permissões da role admin
                           />
@@ -280,23 +288,7 @@ export default function EditRolePage() {
               </div>
             </CardContent>
           </Card>
-
-          {/* Ações */}
-          <div className="flex justify-end gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push('/admin/roles')}
-              disabled={loading}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={loading} className="flex items-center gap-2">
-              <Save className="h-4 w-4" />
-              {loading ? 'Salvando...' : 'Salvar Alterações'}
-            </Button>
-          </div>
-        </form>
+        </UniversalComponents.ValidatedForm>
       </div>
     </AuthGuard>
   )

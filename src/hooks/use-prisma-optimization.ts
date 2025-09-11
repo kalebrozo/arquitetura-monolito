@@ -218,7 +218,7 @@ export function usePrismaQueryMetrics() {
     fetchQueryMetrics()
     
     // Atualizar métricas a cada 30 segundos
-    const interval = setInterval(fetchQueryMetrics, 30000)
+    const interval = setInterval(fetchQueryMetrics, 5 * 60 * 1000) // A cada 5 minutos
     
     return () => clearInterval(interval)
   }, [fetchQueryMetrics])

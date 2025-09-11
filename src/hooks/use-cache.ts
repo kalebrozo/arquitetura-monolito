@@ -343,6 +343,6 @@ export function useCacheStats() {
       }
       return response.json();
     },
-    refetchInterval: 30000, // Atualizar a cada 30 segundos
+    refetchInterval: 5 * 60 * 1000, // Atualizar a cada 5 minutos
   });
 }

@@ -7,7 +7,7 @@ import { SessionSecurityManager } from '@/lib/session-security'
  */
 export const SECURITY_MONITOR_CONFIG = {
   // Intervalos de verificação (em milissegundos)
-  REAL_TIME_CHECK_INTERVAL: 30 * 1000, // 30 segundos
+  REAL_TIME_CHECK_INTERVAL: 2 * 60 * 1000, // 2 minutos
   PERIODIC_ANALYSIS_INTERVAL: 5 * 60 * 1000, // 5 minutos
   DAILY_REPORT_INTERVAL: 24 * 60 * 60 * 1000, // 24 horas
   

@@ -38,7 +38,7 @@ class PerformanceMonitor {
 
   constructor() {
     // Limpar métricas antigas periodicamente
-    setInterval(() => this.cleanupOldMetrics(), 5 * 60 * 1000); // 5 minutos
+    setInterval(() => this.cleanupOldMetrics(), 10 * 60 * 1000); // 10 minutos
   }
 
   /**

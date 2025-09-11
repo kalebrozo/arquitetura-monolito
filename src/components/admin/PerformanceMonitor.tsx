@@ -222,7 +222,7 @@ export function PerformanceMonitor() {
   useEffect(() => {
     if (!autoRefresh) return;
 
-    const interval = setInterval(fetchMetrics, 30000); // 30 segundos
+    const interval = setInterval(fetchMetrics, 5 * 60 * 1000); // 5 minutos
     return () => clearInterval(interval);
   }, [fetchMetrics, autoRefresh]);
 

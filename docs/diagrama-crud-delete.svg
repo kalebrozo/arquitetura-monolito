@@ -1,0 +1,217 @@
+<svg width="1200" height="1300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; fill: #2c3e50; }
+      .subtitle { font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #34495e; }
+      .text { font-family: Arial, sans-serif; font-size: 12px; fill: #2c3e50; }
+      .small-text { font-family: Arial, sans-serif; font-size: 10px; fill: #7f8c8d; }
+      .start-end { fill: #27ae60; stroke: #1e8449; stroke-width: 2; }
+      .process { fill: #3498db; stroke: #2980b9; stroke-width: 2; }
+      .decision { fill: #f39c12; stroke: #e67e22; stroke-width: 2; }
+      .error { fill: #e74c3c; stroke: #c0392b; stroke-width: 2; }
+      .security { fill: #9b59b6; stroke: #8e44ad; stroke-width: 2; }
+      .warning { fill: #e67e22; stroke: #d35400; stroke-width: 2; }
+      .critical { fill: #c0392b; stroke: #a93226; stroke-width: 2; }
+      .arrow { stroke: #2c3e50; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrow-yes { stroke: #27ae60; stroke-width: 2; fill: none; marker-end: url(#arrowhead-green); }
+      .arrow-no { stroke: #e74c3c; stroke-width: 2; fill: none; marker-end: url(#arrowhead-red); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#27ae60" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c" />
+    </marker>
+  </defs>
+
+  <!-- Título -->
+  <text x="600" y="30" text-anchor="middle" class="title">Fluxo CRUD - DELETE (Exclusão de Usuário)</text>
+  <text x="600" y="50" text-anchor="middle" class="subtitle">Processo de Exclusão Segura de Usuários</text>
+
+  <!-- Início -->
+  <ellipse cx="600" cy="90" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="95" text-anchor="middle" class="text">INÍCIO</text>
+
+  <!-- Ação de exclusão -->
+  <rect x="520" y="140" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="160" text-anchor="middle" class="text">Admin clica em</text>
+  <text x="600" y="175" text-anchor="middle" class="text">"Excluir Usuário"</text>
+
+  <!-- Verificação de permissão -->
+  <polygon points="600,220 680,250 600,280 520,250" class="decision"/>
+  <text x="600" y="245" text-anchor="middle" class="text">Possui permissão</text>
+  <text x="600" y="260" text-anchor="middle" class="text">users.delete?</text>
+
+  <!-- Acesso negado -->
+  <rect x="300" y="225" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="245" text-anchor="middle" class="text">Acesso Negado</text>
+  <text x="370" y="260" text-anchor="middle" class="text">Erro 403</text>
+
+  <!-- Modal de confirmação -->
+  <rect x="520" y="320" width="160" height="60" rx="5" class="warning"/>
+  <text x="600" y="340" text-anchor="middle" class="text">Exibir modal de</text>
+  <text x="600" y="355" text-anchor="middle" class="text">confirmação crítica</text>
+  <text x="600" y="370" text-anchor="middle" class="small-text">"Digite EXCLUIR"</text>
+
+  <!-- Admin confirma? -->
+  <polygon points="600,410 680,440 600,470 520,440" class="decision"/>
+  <text x="600" y="435" text-anchor="middle" class="text">Admin</text>
+  <text x="600" y="450" text-anchor="middle" class="text">confirma?</text>
+
+  <!-- Cancelar operação -->
+  <rect x="300" y="415" width="140" height="50" rx="5" class="process"/>
+  <text x="370" y="435" text-anchor="middle" class="text">Cancelar</text>
+  <text x="370" y="450" text-anchor="middle" class="text">Operação</text>
+
+  <!-- Buscar usuário -->
+  <rect x="520" y="510" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="530" text-anchor="middle" class="text">Buscar usuário</text>
+  <text x="600" y="545" text-anchor="middle" class="text">por ID no banco</text>
+
+  <!-- Usuário existe? -->
+  <polygon points="600,590 680,620 600,650 520,620" class="decision"/>
+  <text x="600" y="615" text-anchor="middle" class="text">Usuário</text>
+  <text x="600" y="630" text-anchor="middle" class="text">existe?</text>
+
+  <!-- Usuário não encontrado -->
+  <rect x="300" y="595" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="615" text-anchor="middle" class="text">Usuário não</text>
+  <text x="370" y="630" text-anchor="middle" class="text">encontrado (404)</text>
+
+  <!-- Verificações de segurança -->
+  <rect x="520" y="690" width="160" height="100" rx="5" class="security"/>
+  <text x="600" y="710" text-anchor="middle" class="text">Verificações Críticas:</text>
+  <text x="600" y="725" text-anchor="middle" class="small-text">• Não é admin principal</text>
+  <text x="600" y="737" text-anchor="middle" class="small-text">• Não é próprio usuário</text>
+  <text x="600" y="749" text-anchor="middle" class="small-text">• Não tem dependências</text>
+  <text x="600" y="761" text-anchor="middle" class="small-text">• Verificar integridade</text>
+  <text x="600" y="773" text-anchor="middle" class="small-text">• Backup de dados</text>
+
+  <!-- Pode excluir? -->
+  <polygon points="600,820 680,850 600,880 520,850" class="decision"/>
+  <text x="600" y="845" text-anchor="middle" class="text">Pode ser</text>
+  <text x="600" y="860" text-anchor="middle" class="text">excluído?</text>
+
+  <!-- Exclusão bloqueada -->
+  <rect x="300" y="825" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="845" text-anchor="middle" class="text">Exclusão</text>
+  <text x="370" y="860" text-anchor="middle" class="text">Bloqueada</text>
+
+  <!-- Submissão para API -->
+  <rect x="520" y="920" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="940" text-anchor="middle" class="text">DELETE para</text>
+  <text x="600" y="955" text-anchor="middle" class="text">/api/admin/users/[id]</text>
+
+  <!-- Processamento crítico -->
+  <rect x="520" y="1000" width="160" height="120" rx="5" class="critical"/>
+  <text x="600" y="1020" text-anchor="middle" class="text">Processamento Crítico:</text>
+  <text x="600" y="1035" text-anchor="middle" class="small-text">• Backup completo</text>
+  <text x="600" y="1047" text-anchor="middle" class="small-text">• Soft delete (status)</text>
+  <text x="600" y="1059" text-anchor="middle" class="small-text">• Remover roles</text>
+  <text x="600" y="1071" text-anchor="middle" class="small-text">• Invalidar sessões</text>
+  <text x="600" y="1083" text-anchor="middle" class="small-text">• Log de auditoria</text>
+  <text x="600" y="1095" text-anchor="middle" class="small-text">• Notificar sistema</text>
+  <text x="600" y="1107" text-anchor="middle" class="small-text">• Invalidar cache</text>
+
+  <!-- Usuário excluído -->
+  <rect x="520" y="1150" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="1170" text-anchor="middle" class="text">Usuário excluído</text>
+  <text x="600" y="1185" text-anchor="middle" class="text">Redirecionar listagem</text>
+
+  <!-- Fim -->
+  <ellipse cx="600" cy="1240" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="1245" text-anchor="middle" class="text">FIM</text>
+
+  <!-- Setas principais -->
+  <line x1="600" y1="115" x2="600" y2="140" class="arrow"/>
+  <line x1="600" y1="190" x2="600" y2="220" class="arrow"/>
+  <line x1="520" y1="250" x2="440" y2="250" class="arrow-no"/>
+  <line x1="600" y1="280" x2="600" y2="320" class="arrow-yes"/>
+  <line x1="600" y1="380" x2="600" y2="410" class="arrow"/>
+  <line x1="520" y1="440" x2="440" y2="440" class="arrow-no"/>
+  <line x1="600" y1="470" x2="600" y2="510" class="arrow-yes"/>
+  <line x1="600" y1="560" x2="600" y2="590" class="arrow"/>
+  <line x1="520" y1="620" x2="440" y2="620" class="arrow-no"/>
+  <line x1="600" y1="650" x2="600" y2="690" class="arrow-yes"/>
+  <line x1="600" y1="790" x2="600" y2="820" class="arrow"/>
+  <line x1="520" y1="850" x2="440" y2="850" class="arrow-no"/>
+  <line x1="600" y1="880" x2="600" y2="920" class="arrow-yes"/>
+  <line x1="600" y1="970" x2="600" y2="1000" class="arrow"/>
+  <line x1="600" y1="1120" x2="600" y2="1150" class="arrow"/>
+  <line x1="600" y1="1200" x2="600" y2="1215" class="arrow"/>
+
+  <!-- Setas de retorno/cancelamento -->
+  <path d="M 370 275 Q 200 600 200 1245 Q 200 1245 520 1245" class="arrow-no"/>
+  <path d="M 370 465 Q 150 700 150 1245 Q 150 1245 520 1245" class="arrow-no"/>
+  <path d="M 370 645 Q 100 900 100 1245 Q 100 1245 520 1245" class="arrow-no"/>
+  <path d="M 370 875 Q 50 1100 50 1245 Q 50 1245 520 1245" class="arrow-no"/>
+
+  <!-- Legendas -->
+  <g transform="translate(50, 1150)">
+    <text x="0" y="0" class="subtitle">Legenda:</text>
+    <rect x="0" y="10" width="20" height="15" class="start-end"/>
+    <text x="25" y="22" class="small-text">Início/Fim</text>
+    <rect x="100" y="10" width="20" height="15" class="process"/>
+    <text x="125" y="22" class="small-text">Processo</text>
+    <polygon points="200,10 220,17.5 200,25 180,17.5" class="decision"/>
+    <text x="225" y="22" class="small-text">Decisão</text>
+    <rect x="300" y="10" width="20" height="15" class="warning"/>
+    <text x="325" y="22" class="small-text">Aviso</text>
+    <rect x="400" y="10" width="20" height="15" class="security"/>
+    <text x="425" y="22" class="small-text">Segurança</text>
+    <rect x="500" y="10" width="20" height="15" class="critical"/>
+    <text x="525" y="22" class="small-text">Crítico</text>
+    <rect x="600" y="10" width="20" height="15" class="error"/>
+    <text x="625" y="22" class="small-text">Erro</text>
+  </g>
+
+  <!-- Labels nas setas -->
+  <text x="460" y="245" class="small-text">NÃO</text>
+  <text x="610" y="305" class="small-text">SIM</text>
+  <text x="460" y="435" class="small-text">NÃO</text>
+  <text x="610" y="495" class="small-text">SIM</text>
+  <text x="460" y="615" class="small-text">NÃO</text>
+  <text x="610" y="675" class="small-text">SIM</text>
+  <text x="460" y="845" class="small-text">NÃO</text>
+  <text x="610" y="905" class="small-text">SIM</text>
+
+  <!-- Notas importantes -->
+  <g transform="translate(750, 200)">
+    <rect x="0" y="0" width="220" height="160" fill="#fdedec" stroke="#e74c3c" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">⚠️ OPERAÇÃO CRÍTICA:</text>
+    <text x="10" y="40" class="small-text">• Confirmação dupla obrigatória</text>
+    <text x="10" y="55" class="small-text">• Backup automático antes</text>
+    <text x="10" y="70" class="small-text">• Soft delete preferencial</text>
+    <text x="10" y="85" class="small-text">• Auditoria completa</text>
+    <text x="10" y="100" class="small-text">• Verificação de dependências</text>
+    <text x="10" y="115" class="small-text">• Invalidação de sessões</text>
+    <text x="10" y="130" class="small-text">• Notificação de sistema</text>
+    <text x="10" y="145" class="small-text">• Possibilidade de rollback</text>
+  </g>
+
+  <g transform="translate(750, 390)">
+    <rect x="0" y="0" width="220" height="140" fill="#fdf2e9" stroke="#e67e22" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Regras de Negócio:</text>
+    <text x="10" y="40" class="small-text">• Admin não pode se auto-excluir</text>
+    <text x="10" y="55" class="small-text">• Super admin protegido</text>
+    <text x="10" y="70" class="small-text">• Verificar dados relacionados</text>
+    <text x="10" y="85" class="small-text">• Manter histórico de auditoria</text>
+    <text x="10" y="100" class="small-text">• Período de retenção</text>
+    <text x="10" y="115" class="small-text">• Possibilidade de restauração</text>
+    <text x="10" y="130" class="small-text">• Compliance com LGPD</text>
+  </g>
+
+  <g transform="translate(750, 560)">
+    <rect x="0" y="0" width="220" height="120" fill="#eaf2f8" stroke="#3498db" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Segurança:</text>
+    <text x="10" y="40" class="small-text">• Múltiplas verificações</text>
+    <text x="10" y="55" class="small-text">• Log detalhado de ações</text>
+    <text x="10" y="70" class="small-text">• Controle de permissões</text>
+    <text x="10" y="85" class="small-text">• Prevenção de exclusão acidental</text>
+    <text x="10" y="100" class="small-text">• Rastreabilidade completa</text>
+  </g>
+
+</svg>

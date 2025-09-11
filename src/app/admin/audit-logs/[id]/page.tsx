@@ -78,7 +78,7 @@ export default function AuditLogDetailPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-10">
+      <div className="container mx-auto">
         <div className="text-center py-8">Carregando...</div>
       </div>
     )
@@ -86,14 +86,14 @@ export default function AuditLogDetailPage() {
 
   if (!log) {
     return (
-      <div className="container mx-auto py-10">
+      <div className="container mx-auto">
         <div className="text-center py-8">Log não encontrado</div>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto py-10">
+    <div className="container mx-auto">
       <div className="flex items-center gap-4 mb-8">
         <Button
           variant="outline"

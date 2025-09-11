@@ -1,0 +1,226 @@
+<svg width="1200" height="1400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font-family: Arial, sans-serif; font-size: 18px; font-weight: bold; fill: #2c3e50; }
+      .subtitle { font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #34495e; }
+      .text { font-family: Arial, sans-serif; font-size: 12px; fill: #2c3e50; }
+      .small-text { font-family: Arial, sans-serif; font-size: 10px; fill: #7f8c8d; }
+      .start-end { fill: #27ae60; stroke: #1e8449; stroke-width: 2; }
+      .process { fill: #3498db; stroke: #2980b9; stroke-width: 2; }
+      .decision { fill: #f39c12; stroke: #e67e22; stroke-width: 2; }
+      .error { fill: #e74c3c; stroke: #c0392b; stroke-width: 2; }
+      .security { fill: #9b59b6; stroke: #8e44ad; stroke-width: 2; }
+      .validation { fill: #1abc9c; stroke: #16a085; stroke-width: 2; }
+      .arrow { stroke: #2c3e50; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrow-yes { stroke: #27ae60; stroke-width: 2; fill: none; marker-end: url(#arrowhead-green); }
+      .arrow-no { stroke: #e74c3c; stroke-width: 2; fill: none; marker-end: url(#arrowhead-red); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#27ae60" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c" />
+    </marker>
+  </defs>
+
+  <!-- Título -->
+  <text x="600" y="30" text-anchor="middle" class="title">Fluxo CRUD - UPDATE (Atualização de Usuário)</text>
+  <text x="600" y="50" text-anchor="middle" class="subtitle">Processo de Edição e Atualização de Usuários</text>
+
+  <!-- Início -->
+  <ellipse cx="600" cy="90" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="95" text-anchor="middle" class="text">INÍCIO</text>
+
+  <!-- Acesso ao formulário de edição -->
+  <rect x="520" y="140" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="160" text-anchor="middle" class="text">Admin acessa</text>
+  <text x="600" y="175" text-anchor="middle" class="text">/admin/users/[id]/edit</text>
+
+  <!-- Verificação de permissão -->
+  <polygon points="600,220 680,250 600,280 520,250" class="decision"/>
+  <text x="600" y="245" text-anchor="middle" class="text">Possui permissão</text>
+  <text x="600" y="260" text-anchor="middle" class="text">users.update?</text>
+
+  <!-- Acesso negado -->
+  <rect x="300" y="225" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="245" text-anchor="middle" class="text">Acesso Negado</text>
+  <text x="370" y="260" text-anchor="middle" class="text">Erro 403</text>
+
+  <!-- Buscar usuário existente -->
+  <rect x="520" y="320" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="340" text-anchor="middle" class="text">Buscar usuário</text>
+  <text x="600" y="355" text-anchor="middle" class="text">por ID no banco</text>
+
+  <!-- Usuário existe? -->
+  <polygon points="600,400 680,430 600,460 520,430" class="decision"/>
+  <text x="600" y="425" text-anchor="middle" class="text">Usuário</text>
+  <text x="600" y="440" text-anchor="middle" class="text">existe?</text>
+
+  <!-- Usuário não encontrado -->
+  <rect x="300" y="405" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="425" text-anchor="middle" class="text">Usuário não</text>
+  <text x="370" y="440" text-anchor="middle" class="text">encontrado (404)</text>
+
+  <!-- Carregar formulário com dados -->
+  <rect x="520" y="500" width="160" height="60" rx="5" class="process"/>
+  <text x="600" y="520" text-anchor="middle" class="text">Carregar formulário</text>
+  <text x="600" y="535" text-anchor="middle" class="text">preenchido com</text>
+  <text x="600" y="550" text-anchor="middle" class="text">dados atuais</text>
+
+  <!-- Admin modifica dados -->
+  <rect x="520" y="590" width="160" height="60" rx="5" class="process"/>
+  <text x="600" y="610" text-anchor="middle" class="text">Admin modifica:</text>
+  <text x="600" y="625" text-anchor="middle" class="small-text">• Nome, Email</text>
+  <text x="600" y="637" text-anchor="middle" class="small-text">• Roles, Status</text>
+  <text x="600" y="649" text-anchor="middle" class="small-text">• Configurações</text>
+
+  <!-- Validações frontend -->
+  <rect x="520" y="680" width="160" height="80" rx="5" class="validation"/>
+  <text x="600" y="700" text-anchor="middle" class="text">Validações Frontend:</text>
+  <text x="600" y="715" text-anchor="middle" class="small-text">• Nome obrigatório (min 2)</text>
+  <text x="600" y="727" text-anchor="middle" class="small-text">• Email válido</text>
+  <text x="600" y="739" text-anchor="middle" class="small-text">• Pelo menos 1 role</text>
+  <text x="600" y="751" text-anchor="middle" class="small-text">• Campos obrigatórios</text>
+
+  <!-- Dados válidos? -->
+  <polygon points="600,790 680,820 600,850 520,820" class="decision"/>
+  <text x="600" y="815" text-anchor="middle" class="text">Dados</text>
+  <text x="600" y="830" text-anchor="middle" class="text">válidos?</text>
+
+  <!-- Erro de validação -->
+  <rect x="300" y="795" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="815" text-anchor="middle" class="text">Erro de Validação</text>
+  <text x="370" y="830" text-anchor="middle" class="text">Exibir mensagens</text>
+
+  <!-- Submissão para API -->
+  <rect x="520" y="890" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="910" text-anchor="middle" class="text">PUT para</text>
+  <text x="600" y="925" text-anchor="middle" class="text">/api/admin/users/[id]</text>
+
+  <!-- Validações backend -->
+  <rect x="520" y="970" width="160" height="120" rx="5" class="security"/>
+  <text x="600" y="990" text-anchor="middle" class="text">Validações Backend:</text>
+  <text x="600" y="1005" text-anchor="middle" class="small-text">• Verificar permissões</text>
+  <text x="600" y="1017" text-anchor="middle" class="small-text">• Schema Zod</text>
+  <text x="600" y="1029" text-anchor="middle" class="small-text">• Email único (exceto atual)</text>
+  <text x="600" y="1041" text-anchor="middle" class="small-text">• Roles válidas</text>
+  <text x="600" y="1053" text-anchor="middle" class="small-text">• Regras de negócio</text>
+  <text x="600" y="1065" text-anchor="middle" class="small-text">• Verificar se existe</text>
+
+  <!-- Validações passaram? -->
+  <polygon points="600,1120 680,1150 600,1180 520,1150" class="decision"/>
+  <text x="600" y="1145" text-anchor="middle" class="text">Validações</text>
+  <text x="600" y="1160" text-anchor="middle" class="text">passaram?</text>
+
+  <!-- Erro do servidor -->
+  <rect x="300" y="1125" width="140" height="50" rx="5" class="error"/>
+  <text x="370" y="1145" text-anchor="middle" class="text">Erro do Servidor</text>
+  <text x="370" y="1160" text-anchor="middle" class="text">Retornar erro</text>
+
+  <!-- Processamento no servidor -->
+  <rect x="520" y="1210" width="160" height="100" rx="5" class="process"/>
+  <text x="600" y="1230" text-anchor="middle" class="text">Processamento:</text>
+  <text x="600" y="1245" text-anchor="middle" class="small-text">• Atualizar no BD</text>
+  <text x="600" y="1257" text-anchor="middle" class="small-text">• Atualizar roles</text>
+  <text x="600" y="1269" text-anchor="middle" class="small-text">• Log de auditoria</text>
+  <text x="600" y="1281" text-anchor="middle" class="small-text">• Invalidar cache</text>
+  <text x="600" y="1293" text-anchor="middle" class="small-text">• Notificar mudanças</text>
+
+  <!-- Usuário atualizado -->
+  <rect x="520" y="1340" width="160" height="50" rx="5" class="process"/>
+  <text x="600" y="1360" text-anchor="middle" class="text">Usuário atualizado</text>
+  <text x="600" y="1375" text-anchor="middle" class="text">Redirecionar listagem</text>
+
+  <!-- Fim -->
+  <ellipse cx="600" cy="1430" rx="80" ry="25" class="start-end"/>
+  <text x="600" y="1435" text-anchor="middle" class="text">FIM</text>
+
+  <!-- Setas principais -->
+  <line x1="600" y1="115" x2="600" y2="140" class="arrow"/>
+  <line x1="600" y1="190" x2="600" y2="220" class="arrow"/>
+  <line x1="520" y1="250" x2="440" y2="250" class="arrow-no"/>
+  <line x1="600" y1="280" x2="600" y2="320" class="arrow-yes"/>
+  <line x1="600" y1="370" x2="600" y2="400" class="arrow"/>
+  <line x1="520" y1="430" x2="440" y2="430" class="arrow-no"/>
+  <line x1="600" y1="460" x2="600" y2="500" class="arrow-yes"/>
+  <line x1="600" y1="560" x2="600" y2="590" class="arrow"/>
+  <line x1="600" y1="650" x2="600" y2="680" class="arrow"/>
+  <line x1="600" y1="760" x2="600" y2="790" class="arrow"/>
+  <line x1="520" y1="820" x2="440" y2="820" class="arrow-no"/>
+  <line x1="600" y1="850" x2="600" y2="890" class="arrow-yes"/>
+  <line x1="600" y1="940" x2="600" y2="970" class="arrow"/>
+  <line x1="600" y1="1090" x2="600" y2="1120" class="arrow"/>
+  <line x1="520" y1="1150" x2="440" y2="1150" class="arrow-no"/>
+  <line x1="600" y1="1180" x2="600" y2="1210" class="arrow-yes"/>
+  <line x1="600" y1="1310" x2="600" y2="1340" class="arrow"/>
+  <line x1="600" y1="1390" x2="600" y2="1405" class="arrow"/>
+
+  <!-- Setas de retorno para correção -->
+  <path d="M 370 795 Q 250 740 250 620 Q 250 620 520 620" class="arrow-no"/>
+  <path d="M 370 275 Q 200 650 200 1435 Q 200 1435 520 1435" class="arrow-no"/>
+  <path d="M 370 455 Q 150 750 150 1435 Q 150 1435 520 1435" class="arrow-no"/>
+  <path d="M 370 1125 Q 100 1280 100 1435 Q 100 1435 520 1435" class="arrow-no"/>
+
+  <!-- Legendas -->
+  <g transform="translate(50, 1300)">
+    <text x="0" y="0" class="subtitle">Legenda:</text>
+    <rect x="0" y="10" width="20" height="15" class="start-end"/>
+    <text x="25" y="22" class="small-text">Início/Fim</text>
+    <rect x="100" y="10" width="20" height="15" class="process"/>
+    <text x="125" y="22" class="small-text">Processo</text>
+    <polygon points="200,10 220,17.5 200,25 180,17.5" class="decision"/>
+    <text x="225" y="22" class="small-text">Decisão</text>
+    <rect x="300" y="10" width="20" height="15" class="validation"/>
+    <text x="325" y="22" class="small-text">Validação</text>
+    <rect x="400" y="10" width="20" height="15" class="security"/>
+    <text x="425" y="22" class="small-text">Segurança</text>
+    <rect x="500" y="10" width="20" height="15" class="error"/>
+    <text x="525" y="22" class="small-text">Erro</text>
+  </g>
+
+  <!-- Labels nas setas -->
+  <text x="460" y="245" class="small-text">NÃO</text>
+  <text x="610" y="305" class="small-text">SIM</text>
+  <text x="460" y="425" class="small-text">NÃO</text>
+  <text x="610" y="485" class="small-text">SIM</text>
+  <text x="460" y="815" class="small-text">NÃO</text>
+  <text x="610" y="875" class="small-text">SIM</text>
+  <text x="460" y="1145" class="small-text">NÃO</text>
+  <text x="610" y="1195" class="small-text">SIM</text>
+
+  <!-- Notas importantes -->
+  <g transform="translate(750, 300)">
+    <rect x="0" y="0" width="220" height="140" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Pontos Críticos:</text>
+    <text x="10" y="40" class="small-text">• Validação de email único</text>
+    <text x="10" y="55" class="small-text">• Preservar dados não editados</text>
+    <text x="10" y="70" class="small-text">• Controle de permissões</text>
+    <text x="10" y="85" class="small-text">• Auditoria de mudanças</text>
+    <text x="10" y="100" class="small-text">• Invalidação de cache</text>
+    <text x="10" y="115" class="small-text">• Notificação de alterações</text>
+    <text x="10" y="130" class="small-text">• Rollback em caso de erro</text>
+  </g>
+
+  <g transform="translate(750, 470)">
+    <rect x="0" y="0" width="220" height="120" fill="#fdf2e9" stroke="#e67e22" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Segurança:</text>
+    <text x="10" y="40" class="small-text">• Verificação dupla de permissões</text>
+    <text x="10" y="55" class="small-text">• Validação de entrada rigorosa</text>
+    <text x="10" y="70" class="small-text">• Prevenção de race conditions</text>
+    <text x="10" y="85" class="small-text">• Log detalhado de mudanças</text>
+    <text x="10" y="100" class="small-text">• Verificação de integridade</text>
+  </g>
+
+  <g transform="translate(750, 620)">
+    <rect x="0" y="0" width="220" height="100" fill="#e8f5e8" stroke="#27ae60" stroke-width="1" rx="5"/>
+    <text x="10" y="20" class="subtitle">Otimizações:</text>
+    <text x="10" y="40" class="small-text">• Diff de mudanças</text>
+    <text x="10" y="55" class="small-text">• Update parcial no BD</text>
+    <text x="10" y="70" class="small-text">• Cache invalidation seletiva</text>
+    <text x="10" y="85" class="small-text">• Validação incremental</text>
+  </g>
+
+</svg>

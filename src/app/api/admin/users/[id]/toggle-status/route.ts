@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { requireAuth, hasPermission } from '@/lib/auth-helpers'
+import { cacheService as cache } from '@/lib/cache'
+import { CacheTags } from '@/lib/cache-middleware'
 
 // Schema de validação para toggle de status
 const toggleStatusSchema = z.object({
@@ -133,6 +135,22 @@ export async function PATCH(
           }
         }
       })
+
+    // Invalidar cache relacionado a usuários
+    const invalidationPromises = [
+      // Cache específico do usuário
+      cache.del(`user:${id}`),
+      // Listas de usuários (incluindo admin) - usar padrões mais específicos
+      cache.del('users-*'),
+      cache.del('admin-users-*'),
+      // Estatísticas que podem incluir contagem de usuários ativos
+      cache.del('stats-*'),
+      cache.del('dashboard-stats*')
+    ]
+
+    await Promise.all(invalidationPromises)
+
+    console.log(`[Cache INVALIDATE] User status toggled: ${id}, invalidated cache patterns: users-*, admin-users-*, stats-*`)
 
     // Log de auditoria
     await createAuditLog(
