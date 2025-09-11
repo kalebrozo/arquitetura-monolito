@@ -113,18 +113,23 @@ export async function GET(request: NextRequest) {
       where.isActive = params.status === 'active'
     }
 
-    // Buscar usuários
+    // Buscar usuários com query otimizada
     const [users, total] = await Promise.all([
       prisma.user.findMany({
         where,
-        include: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          isActive: true,
+          createdAt: true,
+          lastLoginAt: true,
           userRoles: {
-            include: {
+            select: {
               role: {
                 select: {
                   id: true,
-                  name: true,
-                  description: true
+                  name: true
                 }
               }
             }
@@ -137,14 +142,8 @@ export async function GET(request: NextRequest) {
       prisma.user.count({ where })
     ])
 
-    // Remover senhas dos resultados
-    const safeUsers = users.map(user => {
-      const { password, ...safeUser } = user
-      return safeUser
-    })
-
     const result = {
-      users: safeUsers,
+      users, // Já seguro pois usamos select específico
       pagination: {
         page,
         limit,
@@ -153,8 +152,8 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Cachear por 30 segundos para atualizações mais rápidas
-    await cache.set(cacheKey, result, { ttl: 30 })
+    // Cachear por 10 segundos para dados mais dinâmicos
+    await cache.set(cacheKey, result, { ttl: 10 })
 
     return NextResponse.json(result)
 

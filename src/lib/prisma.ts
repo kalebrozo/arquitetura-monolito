@@ -18,11 +18,11 @@ const prismaConfig = {
   __internal: {
     engine: {
       // Pool de conexões otimizado
-      connectionLimit: parseInt(process.env.DATABASE_CONNECTION_LIMIT || '10'),
-      poolTimeout: parseInt(process.env.DATABASE_POOL_TIMEOUT || '10000'), // 10s
+      connectionLimit: parseInt(process.env.DATABASE_CONNECTION_LIMIT || '25'), // Aumentado de 10 para 25
+      poolTimeout: parseInt(process.env.DATABASE_POOL_TIMEOUT || '5000'), // Reduzido de 10s para 5s
       
-      // Configurações de query
-      queryTimeout: parseInt(process.env.DATABASE_QUERY_TIMEOUT || '30000'), // 30s
+      // Timeout para queries individuais
+      queryTimeout: parseInt(process.env.DATABASE_QUERY_TIMEOUT || '15000'), // Reduzido de 30s para 15s
       
       // Configurações de SSL para produção
       sslmode: process.env.NODE_ENV === 'production' ? 'require' : 'prefer',

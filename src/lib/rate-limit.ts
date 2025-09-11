@@ -28,13 +28,13 @@ class RateLimitService {
 
         this.authRatelimit = new Ratelimit({
           redis: this.redis,
-          limiter: Ratelimit.slidingWindow(10, '1 m'),
+          limiter: Ratelimit.slidingWindow(200, '1 m'), // Aumentado de 10 para 200
           analytics: true,
         })
 
         this.adminRatelimit = new Ratelimit({
           redis: this.redis,
-          limiter: Ratelimit.slidingWindow(50, '1 m'),
+          limiter: Ratelimit.slidingWindow(500, '1 m'), // Aumentado de 50 para 500
           analytics: true,
         })
       }
